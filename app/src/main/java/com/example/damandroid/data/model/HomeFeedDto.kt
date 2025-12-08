@@ -20,7 +20,8 @@ data class HomeActivityDto(
     val spotsTotal: Int,
     val spotsTaken: Int,
     val level: String,
-    val isSaved: Boolean
+    val isSaved: Boolean,
+    val price: Double? = null  // Prix de la session (pour les sessions de coach)
 )
 
 data class SportCategoryDto(

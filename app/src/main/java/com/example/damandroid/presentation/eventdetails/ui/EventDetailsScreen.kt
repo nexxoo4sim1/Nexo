@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Verified
@@ -63,6 +62,7 @@ import coil.compose.AsyncImage
 import com.example.damandroid.domain.model.EventDetails
 import com.example.damandroid.presentation.eventdetails.model.EventDetailsUiState
 import com.example.damandroid.presentation.eventdetails.viewmodel.EventDetailsViewModel
+import com.example.damandroid.util.stringResource
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
@@ -76,17 +76,21 @@ fun EventDetailsRoute(
     onViewCoach: (() -> Unit)? = null,
     onMessageCoach: (() -> Unit)? = null,
     onCoachProfile: ((String) -> Unit)? = null,
+    onShare: ((String, String, String, String, String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     LaunchedEffect(eventId) { viewModel.load(eventId) }
     val uiState by viewModel.uiState.collectAsState()
+    val isParticipant by viewModel.isParticipant.collectAsState()
     EventDetailsScreen(
         state = uiState,
+        isParticipant = isParticipant ?: false,
         onBack = onBack,
         onJoin = onJoin,
         onViewCoach = onViewCoach,
         onMessageCoach = onMessageCoach,
         onCoachProfile = onCoachProfile,
+        onShare = onShare,
         modifier = modifier
     )
 }
@@ -94,11 +98,13 @@ fun EventDetailsRoute(
 @Composable
 fun EventDetailsScreen(
     state: EventDetailsUiState,
+    isParticipant: Boolean = false,
     onBack: (() -> Unit)? = null,
     onJoin: (() -> Unit)? = null,
     onViewCoach: (() -> Unit)? = null,
     onMessageCoach: (() -> Unit)? = null,
     onCoachProfile: ((String) -> Unit)? = null,
+    onShare: ((String, String, String, String, String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     when {
@@ -108,11 +114,13 @@ fun EventDetailsScreen(
             val event = state.event?.toLegacyEvent() ?: sampleLegacyEvent
             EventDetailsContent(
                 event = event,
+                isParticipant = isParticipant,
                 onBack = onBack,
                 onJoin = onJoin,
                 onViewCoach = onViewCoach,
                 onMessageCoach = onMessageCoach,
                 onCoachProfile = onCoachProfile,
+                onShare = onShare,
                 modifier = modifier
             )
         }
@@ -136,11 +144,13 @@ private fun ErrorState(message: String, modifier: Modifier = Modifier) {
 @Composable
 private fun EventDetailsContent(
     event: LegacyEventDetails,
+    isParticipant: Boolean = false,
     onBack: (() -> Unit)?,
     onJoin: (() -> Unit)?,
     onViewCoach: (() -> Unit)?,
     onMessageCoach: (() -> Unit)?,
     onCoachProfile: ((String) -> Unit)?,
+    onShare: ((String, String, String, String, String) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val themeController = LocalThemeController.current
@@ -160,12 +170,8 @@ private fun EventDetailsContent(
     var isSaved by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf("details") }
 
-    val participants = remember(event.participants) {
-        if (event.participants.isNotEmpty()) event.participants else sampleParticipants
-    }
-    val reviews = remember(event.reviews) {
-        if (event.reviews.isNotEmpty()) event.reviews else sampleReviews
-    }
+    // Utiliser les participants réels de l'événement (récupérés depuis l'API)
+    val participants = event.participants
 
     Box(
         modifier = modifier
@@ -178,6 +184,7 @@ private fun EventDetailsContent(
                 isSaved = isSaved,
                 onBack = onBack,
                 onToggleSaved = { isSaved = !isSaved },
+                onShare = onShare,
                 theme = theme
             )
 
@@ -210,7 +217,7 @@ private fun EventDetailsContent(
                     item { AvailabilityCard(event = event, theme = theme) }
 
                     item {
-                        SectionCard(title = "About this session", theme = theme) {
+                        SectionCard(title = stringResource(com.example.damandroid.R.string.about_this_session), theme = theme) {
                             Text(
                                 text = event.description,
                                 fontSize = 13.sp,
@@ -222,7 +229,7 @@ private fun EventDetailsContent(
 
                     if (event.requirements.isNotEmpty()) {
                         item {
-                            SectionCard(title = "What to bring", theme = theme) {
+                            SectionCard(title = stringResource(com.example.damandroid.R.string.what_to_bring), theme = theme) {
                                 RequirementList(requirements = event.requirements, theme = theme)
                             }
                         }
@@ -231,16 +238,8 @@ private fun EventDetailsContent(
 
                 if (selectedTab == "participants") {
                     item {
-                        SectionCard(title = "Participants", theme = theme) {
+                        SectionCard(title = stringResource(com.example.damandroid.R.string.participants), theme = theme) {
                             ParticipantList(participants = participants, theme = theme)
-                        }
-                    }
-                }
-
-                if (selectedTab == "reviews") {
-                    item {
-                        SectionCard(title = "Reviews", theme = theme) {
-                            ReviewList(reviews = reviews, theme = theme)
                         }
                     }
                 }
@@ -276,24 +275,35 @@ private fun EventDetailsContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Total", fontSize = 11.sp, color = theme.mutedText)
-                        val priceLabel = if (event.price > 0) "$${event.price}" else "Free"
-                        Text(text = priceLabel, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = theme.accentPurple)
+                        Text(text = stringResource(com.example.damandroid.R.string.total), fontSize = 11.sp, color = Color(0xFF4CAF50))
+                        val priceLabel = if (event.price > 0) "$${event.price}" else stringResource(com.example.damandroid.R.string.free)
+                        Text(text = priceLabel, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4CAF50))
                     }
                 }
 
-                Button(
-                    onClick = { onJoin?.invoke() },
-                    enabled = onJoin != null,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFF6A38)
-                    )
-                ) {
-                    Text("Book Now", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                // Afficher "Book Now" seulement si l'utilisateur n'est pas déjà participant
+                if (!isParticipant) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(Color(0xFF22C55E))
+                            .clickable(enabled = onJoin != null) { 
+                                android.util.Log.d("EventDetailsScreen", "Book Now button clicked, onJoin is ${if (onJoin != null) "not null" else "null"}")
+                                onJoin?.invoke() 
+                            }
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(stringResource(com.example.damandroid.R.string.book_now), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                } else {
+                    // Si déjà participant, masquer le bouton
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -306,6 +316,7 @@ private fun EventHeader(
     isSaved: Boolean,
     onBack: (() -> Unit)?,
     onToggleSaved: () -> Unit,
+    onShare: ((String, String, String, String, String) -> Unit)?,
     theme: AppThemeColors
 ) {
     Surface(
@@ -357,18 +368,21 @@ private fun EventHeader(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                IconButton(onClick = { /* Share */ }, modifier = Modifier.size(40.dp)) {
+                IconButton(
+                    onClick = {
+                        onShare?.invoke(
+                            event.title,
+                            event.sportType,
+                            event.location,
+                            event.date,
+                            event.time
+                        )
+                    },
+                    modifier = Modifier.size(40.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share",
-                        tint = theme.primaryText,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                IconButton(onClick = { /* More */ }, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More options",
                         tint = theme.primaryText,
                         modifier = Modifier.size(20.dp)
                     )
@@ -390,7 +404,7 @@ private fun TabRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        listOf("details", "participants", "reviews").forEach { tab ->
+        listOf("details", "participants").forEach { tab ->
             TabChip(
                 text = tab.replaceFirstChar { it.uppercase() },
                 selected = selected == tab,
@@ -478,41 +492,44 @@ private fun EventSummaryCard(event: LegacyEventDetails, theme: AppThemeColors) {
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.2f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                // Afficher le badge "Hosted by Verified Coach" uniquement si le coach est vérifié
+                if (event.coach.isVerified) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.2f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Verified,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.9f),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = "Hosted by Verified Coach",
-                            fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontWeight = FontWeight.Medium
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Verified,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.9f),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(com.example.damandroid.R.string.hosted_by_verified_coach),
+                                fontSize = 12.sp,
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         GradientInfoPill(
-                            label = "Date",
+                            label = stringResource(com.example.damandroid.R.string.date),
                             value = event.date,
                             theme = theme,
                             modifier = Modifier.weight(1f)
                         )
                         GradientInfoPill(
-                            label = "Time",
+                            label = stringResource(com.example.damandroid.R.string.time),
                             value = event.time,
                             theme = theme,
                             modifier = Modifier.weight(1f)
@@ -520,14 +537,14 @@ private fun EventSummaryCard(event: LegacyEventDetails, theme: AppThemeColors) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         GradientInfoPill(
-                            label = "Location",
-                            value = event.distance,
+                            label = stringResource(com.example.damandroid.R.string.location),
+                            value = event.location.ifEmpty { stringResource(com.example.damandroid.R.string.nearby) },
                             theme = theme,
                             modifier = Modifier.weight(1f)
                         )
                         GradientInfoPill(
-                            label = "Price",
-                            value = if (event.price <= 0) "Free" else "$${event.price}",
+                            label = stringResource(com.example.damandroid.R.string.price),
+                            value = if (event.price <= 0) stringResource(com.example.damandroid.R.string.free) else "$${event.price}",
                             theme = theme,
                             modifier = Modifier.weight(1f)
                         )
@@ -572,7 +589,7 @@ private fun AvailabilityCard(event: LegacyEventDetails, theme: AppThemeColors) {
             .padding(horizontal = 16.dp)
     ) {
         Text(
-            text = "Availability",
+            text = stringResource(com.example.damandroid.R.string.availability),
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = theme.primaryText,
@@ -767,7 +784,7 @@ private fun CoachCard(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = theme.primaryText),
                     border = BorderStroke(2.dp, theme.glassBorder)
                 ) {
-                    Text("View Profile", fontSize = 12.sp)
+                    Text(stringResource(com.example.damandroid.R.string.view_profile), fontSize = 12.sp)
                 }
                 Button(
                     onClick = { onMessage?.invoke() },
@@ -775,7 +792,7 @@ private fun CoachCard(
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = theme.accentPurple)
                 ) {
-                    Text("Message", fontSize = 12.sp, color = theme.iconOnAccent)
+                    Text(stringResource(com.example.damandroid.R.string.message), fontSize = 12.sp, color = theme.iconOnAccent)
                 }
             }
         }
@@ -787,80 +804,46 @@ private fun ParticipantList(
     participants: List<LegacyParticipant>,
     theme: AppThemeColors
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        participants.forEach { participant ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AsyncImage(
-                        model = participant.avatar,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, theme.glassBorder, CircleShape)
-                    )
-                    Text(text = participant.name, fontSize = 13.sp, color = theme.primaryText)
-                }
-                Button(
-                    onClick = { /* message participant */ },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = theme.accentPurple)
+    if (participants.isEmpty()) {
+        // Afficher un message si aucun participant
+        Text(
+            text = stringResource(com.example.damandroid.R.string.no_participants_yet),
+            fontSize = 13.sp,
+            color = theme.mutedText,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            participants.forEach { participant ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Message", fontSize = 12.sp, color = theme.iconOnAccent)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReviewList(
-    reviews: List<LegacyReview>,
-    theme: AppThemeColors
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        reviews.forEach { review ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AsyncImage(
-                        model = review.userAvatar,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, theme.glassBorder, CircleShape)
-                    )
-                    Column {
-                        Text(
-                            text = review.userName,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = theme.primaryText
-                        )
-                        Text(text = review.date, fontSize = 11.sp, color = theme.mutedText)
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    repeat(review.rating) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AsyncImage(
+                            model = if (participant.avatar.isNotEmpty()) participant.avatar else "https://api.dicebear.com/7.x/avataaars/svg?seed=${participant.name}",
                             contentDescription = null,
-                            tint = theme.accentGold,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, theme.glassBorder, CircleShape)
                         )
+                        Text(text = participant.name, fontSize = 13.sp, color = theme.primaryText)
+                    }
+                    Button(
+                        onClick = { /* message participant */ },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = theme.accentPurple)
+                    ) {
+                        Text(stringResource(com.example.damandroid.R.string.message), fontSize = 12.sp, color = theme.iconOnAccent)
                     }
                 }
-
-                Text(text = review.comment, fontSize = 12.sp, color = theme.primaryText)
             }
         }
     }
 }
+
 
 // region data conversion & samples
 
@@ -978,56 +961,51 @@ private val sampleParticipants = listOf(
     LegacyParticipant("5", "Lisa K.", "https://api.dicebear.com/7.x/avataaars/svg?seed=Lisa")
 )
 
-private val sampleReviews = listOf(
-    LegacyReview(
-        id = "review-1",
-        userName = "Sarah M.",
-        userAvatar = "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah",
-        rating = 5,
-        comment = "Excellent workout! Alex is very motivating and adjusts exercises for different levels.",
-        date = "Oct 28, 2025"
-    ),
-    LegacyReview(
-        id = "review-2",
-        userName = "Mike R.",
-        userAvatar = "https://api.dicebear.com/7.x/avataaars/svg?seed=Mike",
-        rating = 5,
-        comment = "Great session, challenging but fun. Highly recommend!",
-        date = "Oct 25, 2025"
-    )
-)
 
 private fun EventDetails.toLegacyEvent(): LegacyEventDetails {
+    // Obtenir l'icône du sport
+    val sportIcon = when (sportType?.lowercase()) {
+        "football" -> "⚽"
+        "basketball" -> "🏀"
+        "running" -> "🏃"
+        "cycling" -> "🚴"
+        "tennis" -> "🎾"
+        "swimming" -> "🏊"
+        "yoga" -> "🧘"
+        "volleyball" -> "🏐"
+        else -> "🏃"
+    }
+    
     return LegacyEventDetails(
         id = id,
         title = title,
-        sportIcon = "🏃",
-        sportType = "Group Session",
+        sportIcon = sportIcon,
+        sportType = sportType ?: "Group Session",
         date = date,
         time = time,
-        duration = "60 min",
+        duration = "60 min", // TODO: Calculer depuis date et time si disponible
         location = location,
-        distance = "Nearby",
-        price = price.removePrefix("$").toIntOrNull() ?: 0,
+        distance = "Nearby", // TODO: Calculer la distance réelle
+        price = price.removePrefix("$").replace(",", "").toDoubleOrNull()?.toInt() ?: 0,
         type = when {
             price.contains("free", ignoreCase = true) || price == "$0" -> EventType.FREE
             price.contains("member", ignoreCase = true) -> EventType.MEMBERS
             else -> EventType.PAID
         },
-        level = "All Levels",
-        maxParticipants = 12,
-        currentParticipants = attendees.size.coerceAtMost(12),
+        level = level ?: "All Levels",
+        maxParticipants = participants ?: 12,
+        currentParticipants = attendees.size, // Nombre réel de participants récupérés depuis l'API
         description = description,
-        requirements = listOf("Water bottle", "Comfortable shoes"),
+        requirements = listOf("Water bottle", "Comfortable shoes"), // TODO: Récupérer depuis l'API si disponible
         coach = LegacyCoach(
-          id = sampleLegacyEvent.coach.id,
+            id = hostId ?: id, // Utiliser l'ID du créateur si disponible, sinon l'ID de l'activité
             name = host.name,
             avatar = host.avatarUrl,
-            isVerified = true,
+            isVerified = host.isCoachVerified, // Utiliser le statut de vérification réel depuis MongoDB
             rating = host.rating,
             totalReviews = host.reviewsCount,
-            bio = "Professional coach",
-            certifications = emptyList()
+            bio = if (host.isCoachVerified) "Professional coach" else "Host",
+            certifications = emptyList() // TODO: Récupérer depuis l'API si disponible
         ),
         participants = attendees.map {
             LegacyParticipant(

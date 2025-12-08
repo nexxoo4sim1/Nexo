@@ -30,6 +30,14 @@ data class AppThemeColors(
     val danger: Color,
     val warning: Color,
     val outline: Color,
+    // White Label properties
+    val whiteLabelPrimary: Color? = null,
+    val whiteLabelSecondary: Color? = null,
+    val whiteLabelAccent: Color? = null,
+    val whiteLabelCompanyName: String? = null,
+    val whiteLabelLogoUrl: String? = null,
+    val whiteLabelFontFamily: String? = null,
+    val hideNexoBranding: Boolean = false,
 )
 
 private fun createAppThemeColors(isDark: Boolean): AppThemeColors {
@@ -116,6 +124,60 @@ private fun createAppThemeColors(isDark: Boolean): AppThemeColors {
 
 @Composable
 fun rememberAppThemeColors(isDarkMode: Boolean = LocalThemeController.current.isDarkMode): AppThemeColors {
-    return remember(isDarkMode) { createAppThemeColors(isDarkMode) }
+    val baseColors = remember(isDarkMode) { createAppThemeColors(isDarkMode) }
+    val whiteLabelConfig = WhiteLabelManager.getConfig()
+    
+    return remember(baseColors, whiteLabelConfig) {
+        if (whiteLabelConfig != null && whiteLabelConfig.enabled) {
+            // Appliquer White Label
+            android.util.Log.d("AppThemeColors", "🎨 Applying White Label colors")
+            android.util.Log.d("AppThemeColors", "  Primary: ${whiteLabelConfig.primaryColor}")
+            android.util.Log.d("AppThemeColors", "  Accent: ${whiteLabelConfig.accentColor}")
+            android.util.Log.d("AppThemeColors", "  Company: ${whiteLabelConfig.companyName}")
+            
+            val primaryColor = try {
+                Color(android.graphics.Color.parseColor(whiteLabelConfig.primaryColor))
+            } catch (e: Exception) {
+                android.util.Log.e("AppThemeColors", "Error parsing primary color: ${e.message}")
+                baseColors.accentPurple
+            }
+            
+            val secondaryColor = try {
+                Color(android.graphics.Color.parseColor(whiteLabelConfig.secondaryColor))
+            } catch (e: Exception) {
+                android.util.Log.e("AppThemeColors", "Error parsing secondary color: ${e.message}")
+                Color.White
+            }
+            
+            val accentColor = try {
+                Color(android.graphics.Color.parseColor(whiteLabelConfig.accentColor))
+            } catch (e: Exception) {
+                android.util.Log.e("AppThemeColors", "Error parsing accent color: ${e.message}")
+                baseColors.accentPurple
+            }
+            
+            android.util.Log.d("AppThemeColors", "✅ White Label colors parsed successfully")
+            
+            // Mettre à jour les couleurs principales avec White Label
+            val result = baseColors.copy(
+                accentPurple = primaryColor,
+                accentPink = accentColor,
+                accentBlue = secondaryColor,
+                whiteLabelPrimary = primaryColor,
+                whiteLabelSecondary = secondaryColor,
+                whiteLabelAccent = accentColor,
+                whiteLabelCompanyName = whiteLabelConfig.companyName,
+                whiteLabelLogoUrl = whiteLabelConfig.logoUrl,
+                whiteLabelFontFamily = whiteLabelConfig.fontFamily,
+                hideNexoBranding = whiteLabelConfig.hideNexoBranding
+            )
+            
+            android.util.Log.d("AppThemeColors", "✅ Theme updated with White Label")
+            result
+        } else {
+            android.util.Log.d("AppThemeColors", "ℹ️ Using default colors (White Label not active)")
+            baseColors
+        }
+    }
 }
 

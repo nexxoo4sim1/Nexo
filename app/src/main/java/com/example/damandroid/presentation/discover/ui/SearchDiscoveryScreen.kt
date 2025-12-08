@@ -61,6 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.example.damandroid.R
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import com.example.damandroid.domain.model.DiscoverOverview
@@ -121,7 +123,7 @@ fun DiscoverScreen(
             modifier = modifier
         )
         else -> ErrorState(
-            message = "No data available",
+            message = stringResource(R.string.no_data_available),
             onRetry = onRefresh,
             modifier = modifier
         )
@@ -286,7 +288,7 @@ private fun DiscoverHeader(
             
             // Centered title
             Text(
-                text = "Discover",
+                text = stringResource(R.string.discover),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
@@ -313,7 +315,7 @@ private fun DiscoverHeader(
             onValueChange = onSearchQueryChange,
             placeholder = {
                 Text(
-                    "Search sports, people, or places...",
+                    stringResource(R.string.search_sports_people_places),
                     color = Color(0xFF9E9E9E),
                     fontSize = 15.sp
                 )
@@ -356,7 +358,7 @@ private fun FeaturedCoachSection(
 ) {
     if (coach == null) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Verified Coaches", colors)
+        SectionTitle(stringResource(R.string.verified_coaches), colors)
         FeaturedCoachCard(coach = coach, onClick = onCoachClick, colors = colors)
     }
 }
@@ -408,7 +410,7 @@ private fun FeaturedCoachCard(
                     // Green verification checkmark
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Verified",
+                        contentDescription = stringResource(R.string.verified),
                         tint = Color(0xFF4CAF50),
                         modifier = Modifier.size(18.dp)
                     )
@@ -421,12 +423,12 @@ private fun FeaturedCoachCard(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "⭐ ${coach.rating} (${coach.reviewCount} reviews)",
+                        text = "⭐ ${coach.rating} (${coach.reviewCount} ${stringResource(R.string.reviews)})",
                         fontSize = 12.sp,
                         color = Color(0xFF9E9E9E)
                     )
                     Text(
-                        text = "${coach.reviewCount}+ sessions",
+                        text = "${coach.reviewCount}+ ${stringResource(R.string.sessions)}",
                         fontSize = 12.sp,
                         color = Color(0xFF9E9E9E)
                     )
@@ -444,9 +446,9 @@ private fun SportCategoriesSection(
     onCategorySelected: (String?) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Browse by Sport", colors)
+        SectionTitle(stringResource(R.string.browse_by_sport), colors)
         if (categories.isEmpty()) {
-            EmptySectionMessage("No categories match your search", colors)
+            EmptySectionMessage(stringResource(R.string.no_categories_match), colors)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 categories.chunked(3).forEach { rowItems ->
@@ -527,9 +529,9 @@ private fun TrendingActivitiesSection(
     onChatNow: (String, String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Trending Near You", colors)
+        SectionTitle(stringResource(R.string.trending_near_you), colors)
         if (activities.isEmpty()) {
-            EmptySectionMessage("No activities match your search", colors)
+            EmptySectionMessage(stringResource(R.string.no_activities_match), colors)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 activities.forEach { activity ->
@@ -769,7 +771,7 @@ private fun ActiveUserCard(user: DiscoverUser, colors: AppThemeColors) {
                         border = BorderStroke(2.dp, colors.glassBorder),
                         contentPadding = PaddingValues(horizontal = 14.dp)
                     ) {
-                        Text(text = "Follow", fontSize = 12.sp, color = colors.primaryText)
+                        Text(text = stringResource(R.string.follow), fontSize = 12.sp, color = colors.primaryText)
                     }
                     Button(
                         onClick = { /* Chat */ },

@@ -11,5 +11,13 @@ interface ProfileRepository {
     suspend fun updateProfile(userId: String, update: ProfileUpdate): UserProfile
     suspend fun uploadProfileImage(userId: String, upload: ProfileImageUpload): UserProfile
     suspend fun changePassword(userId: String, currentPassword: String, newPassword: String): PasswordChangeResult
+    
+    suspend fun updateCoachVerificationStatus(
+        userId: String,
+        isCoachVerified: Boolean,
+        coachName: String,
+        confidenceScore: Double,
+        verificationReasons: List<String>
+    )
 }
 

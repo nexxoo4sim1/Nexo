@@ -27,6 +27,49 @@ class AuthRepository(context: Context) {
     private fun storeSession(token: String?, user: UserDto?) {
         UserSession.update(token, user)
     }
+    
+    /**
+     * Récupère le profil utilisateur depuis le backend et met à jour UserSession
+     * si les données utilisateur sont incomplètes (null ou sans id).
+     */
+    private suspend fun ensureUserSessionComplete(token: String) {
+        try {
+            // Si UserSession.user est null ou n'a pas d'id, récupérer le profil
+            val currentUser = UserSession.user
+            if (currentUser == null || currentUser.id.isNullOrEmpty()) {
+                android.util.Log.d("AuthRepository", "UserSession incomplete, fetching profile...")
+                val userApiService = RetrofitClient.userApiService
+                val profileResponse = userApiService.getProfile("Bearer $token")
+                
+                if (profileResponse.isSuccessful) {
+                    val profile = profileResponse.body()
+                    if (profile != null) {
+                        val userId = profile.id ?: profile._id ?: ""
+                        if (userId.isNotEmpty()) {
+                            val completeUser = UserDto(
+                                id = userId,
+                                email = profile.email ?: currentUser?.email ?: "",
+                                name = profile.name ?: currentUser?.name ?: "",
+                                location = profile.location ?: currentUser?.location ?: ""
+                            )
+                            android.util.Log.d("AuthRepository", "Profile fetched and UserSession updated with id: ${userId.take(10)}...")
+                            UserSession.update(token, completeUser)
+                        } else {
+                            android.util.Log.w("AuthRepository", "Profile response does not contain userId")
+                        }
+                    } else {
+                        android.util.Log.w("AuthRepository", "Profile response body is null")
+                    }
+                } else {
+                    android.util.Log.w("AuthRepository", "Failed to fetch profile: ${profileResponse.code()}")
+                }
+            } else {
+                android.util.Log.d("AuthRepository", "UserSession already complete with id: ${currentUser.id.take(10)}...")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("AuthRepository", "Error ensuring UserSession complete: ${e.message}", e)
+        }
+    }
 
     suspend fun login(email: String, password: String, rememberMe: Boolean = false): AuthResult = withContext(Dispatchers.IO) {
         try {
@@ -49,18 +92,22 @@ class AuthRepository(context: Context) {
                 
                 if (token != null) {
                     storeSession(token, authResponse?.user)
-                    AuthResult.Success(token, authResponse?.user)
+                    // S'assurer que UserSession contient les données complètes (avec id)
+                    ensureUserSessionComplete(token)
+                    return@withContext AuthResult.Success(token, UserSession.user)
                 } else if (rawBodyString != null) {
                     // If parsed response doesn't have token, try to extract from raw JSON
                     val tokenFromRaw = extractTokenFromJson(rawBodyString)
                     if (tokenFromRaw != null) {
                         storeSession(tokenFromRaw, authResponse?.user)
-                        AuthResult.Success(tokenFromRaw, authResponse?.user)
+                        // S'assurer que UserSession contient les données complètes (avec id)
+                        ensureUserSessionComplete(tokenFromRaw)
+                        return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                     } else {
-                        AuthResult.Error("Token not found in response. Raw: $rawBodyString")
+                        return@withContext AuthResult.Error("Token not found in response. Raw: $rawBodyString")
                     }
                 } else {
-                    AuthResult.Error("Token not found and could not read raw response")
+                    return@withContext AuthResult.Error("Token not found and could not read raw response")
                 }
             } else {
                 val errorBody = response.errorBody()?.string()
@@ -282,12 +329,16 @@ class AuthRepository(context: Context) {
                     
                     if (token != null) {
                         storeSession(token, authResponse?.user)
-                        return@withContext AuthResult.Success(token, authResponse?.user)
+                        // S'assurer que UserSession contient les données complètes (avec id)
+                        ensureUserSessionComplete(token)
+                        return@withContext AuthResult.Success(token, UserSession.user)
                     } else if (rawBodyString != null) {
                         val tokenFromRaw = extractTokenFromJson(rawBodyString)
                         if (tokenFromRaw != null) {
                             storeSession(tokenFromRaw, authResponse?.user)
-                            return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(tokenFromRaw)
+                            return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                         }
                     }
                 } else if (response.code() == 404) {
@@ -354,13 +405,17 @@ class AuthRepository(context: Context) {
                     
                     if (token != null) {
                         storeSession(token, authResponse?.user)
+                        // S'assurer que UserSession contient les données complètes (avec id)
+                        ensureUserSessionComplete(token)
                         android.util.Log.d("AuthRepository", "Google user logged in successfully with token")
-                        return@withContext AuthResult.Success(token, authResponse?.user)
+                        return@withContext AuthResult.Success(token, UserSession.user)
                     } else if (rawBodyString != null) {
                         val tokenFromRaw = extractTokenFromJson(rawBodyString)
                         if (tokenFromRaw != null) {
                             storeSession(tokenFromRaw, authResponse?.user)
-                            return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(tokenFromRaw)
+                            return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                         }
                     }
                 }
@@ -401,13 +456,17 @@ class AuthRepository(context: Context) {
                         if (token != null) {
                             socialPasswordStore.savePassword("google", email, fallbackPassword)
                             storeSession(token, authResponse?.user)
-                            return@withContext AuthResult.Success(token, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(token)
+                            return@withContext AuthResult.Success(token, UserSession.user)
                         } else if (rawBodyString != null) {
                             val tokenFromRaw = extractTokenFromJson(rawBodyString)
                             if (tokenFromRaw != null) {
                                 socialPasswordStore.savePassword("google", email, fallbackPassword)
                                 storeSession(tokenFromRaw, authResponse?.user)
-                                return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                                // S'assurer que UserSession contient les données complètes (avec id)
+                                ensureUserSessionComplete(tokenFromRaw)
+                                return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                             }
                         }
                     } else {
@@ -476,12 +535,16 @@ class AuthRepository(context: Context) {
                     
                     if (token != null) {
                         storeSession(token, authResponse?.user)
-                        return@withContext AuthResult.Success(token, authResponse?.user)
+                        // S'assurer que UserSession contient les données complètes (avec id)
+                        ensureUserSessionComplete(token)
+                        return@withContext AuthResult.Success(token, UserSession.user)
                     } else if (rawBodyString != null) {
                         val tokenFromRaw = extractTokenFromJson(rawBodyString)
                         if (tokenFromRaw != null) {
                             storeSession(tokenFromRaw, authResponse?.user)
-                            return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(tokenFromRaw)
+                            return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                         }
                     }
                 } else if (response.code() == 404) {
@@ -548,13 +611,17 @@ class AuthRepository(context: Context) {
                     
                     if (token != null) {
                         storeSession(token, authResponse?.user)
+                        // S'assurer que UserSession contient les données complètes (avec id)
+                        ensureUserSessionComplete(token)
                         android.util.Log.d("AuthRepository", "Facebook user logged in successfully with token")
-                        return@withContext AuthResult.Success(token, authResponse?.user)
+                        return@withContext AuthResult.Success(token, UserSession.user)
                     } else if (rawBodyString != null) {
                         val tokenFromRaw = extractTokenFromJson(rawBodyString)
                         if (tokenFromRaw != null) {
                             storeSession(tokenFromRaw, authResponse?.user)
-                            return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(tokenFromRaw)
+                            return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                         }
                     }
                 }
@@ -595,13 +662,17 @@ class AuthRepository(context: Context) {
                         if (token != null) {
                             socialPasswordStore.savePassword("facebook", email, fallbackPassword)
                             storeSession(token, authResponse?.user)
-                            return@withContext AuthResult.Success(token, authResponse?.user)
+                            // S'assurer que UserSession contient les données complètes (avec id)
+                            ensureUserSessionComplete(token)
+                            return@withContext AuthResult.Success(token, UserSession.user)
                         } else if (rawBodyString != null) {
                             val tokenFromRaw = extractTokenFromJson(rawBodyString)
                             if (tokenFromRaw != null) {
                                 socialPasswordStore.savePassword("facebook", email, fallbackPassword)
                                 storeSession(tokenFromRaw, authResponse?.user)
-                                return@withContext AuthResult.Success(tokenFromRaw, authResponse?.user)
+                                // S'assurer que UserSession contient les données complètes (avec id)
+                                ensureUserSessionComplete(tokenFromRaw)
+                                return@withContext AuthResult.Success(tokenFromRaw, UserSession.user)
                             }
                         }
                     } else {

@@ -79,6 +79,7 @@ import com.example.damandroid.presentation.aimatchmaker.viewmodel.AIMatchmakerVi
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 import kotlinx.coroutines.delay
 
 data class Message(
@@ -196,7 +197,7 @@ private fun ErrorState(
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text = message)
-            Button(onClick = onRetry) { Text("Retry") }
+            Button(onClick = onRetry) { Text(stringResource(com.example.damandroid.R.string.retry)) }
         }
     }
 }
@@ -332,7 +333,7 @@ private fun LegacyAIMatchmaker(
                                 tint = Color(0xFF8B5CF6)
                             )
                             Text(
-                                text = "AI Matchmaker",
+                                text = stringResource(com.example.damandroid.R.string.ai_matchmaker),
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF8B5CF6),
@@ -359,11 +360,11 @@ private fun LegacyAIMatchmaker(
                 
                 if (isInitialGreeting || messages.isEmpty()) {
                     // Get the initial message text and options
-                    val initialMessage = messages.firstOrNull()?.text ?: "Hi! I'm your AI matchmaker. I can help you find the perfect sport partners or activities. What would you like to do today?"
+                    val initialMessage = messages.firstOrNull()?.text ?: stringResource(com.example.damandroid.R.string.hi_im_ai_matchmaker)
                     val initialOptions = messages.firstOrNull()?.options ?: listOf(
-                        "Find a running partner",
-                        "Join a group activity",
-                        "Discover new sports"
+                        stringResource(com.example.damandroid.R.string.find_running_partner),
+                        stringResource(com.example.damandroid.R.string.join_group_activity),
+                        stringResource(com.example.damandroid.R.string.discover_new_sports)
                     )
                     
                     Column(
@@ -1000,7 +1001,7 @@ private fun PersonResultCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "View Profile",
+                                text = stringResource(com.example.damandroid.R.string.view_profile),
                                 color = primaryText,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center
@@ -1030,7 +1031,7 @@ private fun PersonResultCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Connect",
+                                text = stringResource(com.example.damandroid.R.string.connect),
                                 color = appColors.iconOnAccent,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center
@@ -1210,7 +1211,7 @@ private fun EventResultCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Join Activity",
+                            text = stringResource(com.example.damandroid.R.string.join_activity),
                             color = appColors.iconOnAccent,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center

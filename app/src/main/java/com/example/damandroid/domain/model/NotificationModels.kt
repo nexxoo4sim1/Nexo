@@ -91,6 +91,17 @@ sealed class NotificationItem(
         val isMatch: Boolean, // true si l'utilisateur a déjà liké ce profil en retour
         val matchId: String? // ID du match si c'est un match
     ) : NotificationItem(id, title, message, timestamp, isRead)
+    
+    data class ActivityReviewRequest(
+        override val id: String,
+        override val title: String,
+        override val message: String,
+        override val timestamp: OffsetDateTime,
+        override val isRead: Boolean,
+        val activityId: String,
+        val activityName: String,
+        val activityTitle: String
+    ) : NotificationItem(id, title, message, timestamp, isRead)
 }
 
 data class NotificationsOverview(

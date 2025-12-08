@@ -25,7 +25,8 @@ interface ActivityApiService {
     suspend fun getActivities(
         @Query("visibility") visibility: String? = null,
         @Query("sport") sport: String? = null,
-        @Query("sportType") sportType: String? = null
+        @Query("sportType") sportType: String? = null,
+        @Query("creator") creatorId: String? = null // Filtrer par créateur
     ): Response<List<ActivityResponse>>
     
     /**
@@ -176,7 +177,8 @@ data class CreateActivityRequest(
     val time: String,                 // REQUIRED: Format ISO 8601 (e.g., "2025-11-15T14:30:00Z")
     val participants: Int,           // REQUIRED: Range 1-100
     val level: String,               // REQUIRED: "Beginner", "Intermediate", "Advanced"
-    val visibility: String           // REQUIRED: "public" ou "friends"
+    val visibility: String,          // REQUIRED: "public" ou "friends"
+    val price: Double? = null        // OPTIONAL: Price per session (for coach sessions)
 )
 
 /**
@@ -198,6 +200,8 @@ data class ActivityResponse(
     val participantIds: List<String>? = null,  // Liste des IDs des participants réels
     val level: String,
     val visibility: String,
+    val price: Double? = null,  // Prix de la session (pour les sessions de coach)
+    val isCompleted: Boolean? = false,  // Indique si l'activité est terminée
     val createdAt: String?,
     val updatedAt: String?
 ) {
@@ -311,7 +315,7 @@ data class ActivityMessagesResponse(
 data class ActivityParticipantDto(
     val _id: String,
     val id: String? = null,
-    val name: String,
+    val name: String? = null, // Peut être null si l'API ne retourne pas le nom
     val profileImageUrl: String? = null,
     val joinedAt: String? = null,
     val isHost: Boolean = false

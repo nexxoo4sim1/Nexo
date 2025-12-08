@@ -1,6 +1,7 @@
 package com.example.damandroid.data.mapper
 
 import com.example.damandroid.data.model.AICoachOverviewDto
+import com.example.damandroid.data.model.AchievementChallengeDto
 import com.example.damandroid.data.model.ChallengeDto
 import com.example.damandroid.data.model.SuggestionDto
 import com.example.damandroid.data.model.WeeklyStatsDto
@@ -45,6 +46,18 @@ private fun WorkoutTipDto.toDomain(): WorkoutTip = WorkoutTip(
 )
 
 private fun ChallengeDto.toDomain(): Challenge = Challenge(
+    id = id,
+    title = title,
+    description = description,
+    progress = progress,
+    total = total,
+    reward = reward
+)
+
+/**
+ * Mapper pour convertir AchievementChallengeDto (depuis l'API Achievements) vers ChallengeDto (pour AI Coach)
+ */
+fun AchievementChallengeDto.toAICoachChallenge(): ChallengeDto = ChallengeDto(
     id = id,
     title = title,
     description = description,

@@ -82,6 +82,7 @@ import com.example.damandroid.presentation.aisuggestions.viewmodel.AISuggestions
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.example.damandroid.location.LocationService
@@ -149,7 +150,7 @@ private fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = message)
             Spacer(modifier = Modifier.height(16.dp))
-            OutlinedButton(onClick = onRetry) { Text(text = "Retry") }
+            OutlinedButton(onClick = onRetry) { Text(text = stringResource(com.example.damandroid.R.string.retry)) }
         }
     }
 }
@@ -373,8 +374,8 @@ private fun LegacySessionsContent(
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text("Permission de localisation requise") },
-            text = { Text("Pour afficher votre position et les activités proches, nous avons besoin de votre permission de localisation.") },
+            title = { Text(stringResource(com.example.damandroid.R.string.location_permission_required)) },
+            text = { Text(stringResource(com.example.damandroid.R.string.location_permission_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -387,12 +388,12 @@ private fun LegacySessionsContent(
                         )
                     }
                 ) {
-                    Text("Autoriser")
+                    Text(stringResource(com.example.damandroid.R.string.allow))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPermissionDialog = false }) {
-                    Text("Annuler")
+                    Text(stringResource(com.example.damandroid.R.string.cancel))
                 }
             }
         )
@@ -434,9 +435,9 @@ private fun CombinedHeaderAndToggle(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "Sessions", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = theme.primaryText)
+                    Text(text = stringResource(com.example.damandroid.R.string.sessions), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = theme.primaryText)
                     Text(
-                        text = "AI-powered recommendations",
+                        text = stringResource(com.example.damandroid.R.string.ai_powered_recommendations),
                         fontSize = 14.sp,
                         color = theme.secondaryText,
                         modifier = Modifier.padding(top = 4.dp)
@@ -506,14 +507,14 @@ private fun ModeToggleLegacy(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             ToggleButtonLegacy(
-                label = "Map",
+                label = stringResource(com.example.damandroid.R.string.map),
                 icon = Icons.Default.LocationOn,
                 selected = currentMode == "map",
                 onClick = { onModeChange("map") },
                 theme = theme
             )
             ToggleButtonLegacy(
-                label = "List",
+                label = stringResource(com.example.damandroid.R.string.list),
                 icon = Icons.Default.List,
                 selected = currentMode == "list",
                 onClick = { onModeChange("list") },
@@ -602,13 +603,13 @@ private fun PersonalizedCard(theme: AppThemeColors) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Personalized For You",
+                    text = stringResource(com.example.damandroid.R.string.personalized_for_you_short),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
         Text(
-                    text = "Based on your activity & preferences",
+                    text = stringResource(com.example.damandroid.R.string.based_on_activity_preferences),
                     fontSize = 14.sp,
                     color = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.padding(top = 2.dp)
@@ -617,9 +618,9 @@ private fun PersonalizedCard(theme: AppThemeColors) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CompactChip(text = "Cardio", background = Color.White.copy(alpha = 0.2f))
-                    CompactChip(text = "Morning sessions", background = Color.White.copy(alpha = 0.2f))
-                    CompactChip(text = "Outdoor", background = Color.White.copy(alpha = 0.2f))
+                    CompactChip(text = stringResource(com.example.damandroid.R.string.cardio), background = Color.White.copy(alpha = 0.2f))
+                    CompactChip(text = stringResource(com.example.damandroid.R.string.morning_sessions), background = Color.White.copy(alpha = 0.2f))
+                    CompactChip(text = stringResource(com.example.damandroid.R.string.outdoor), background = Color.White.copy(alpha = 0.2f))
                 }
             }
         }
@@ -741,7 +742,7 @@ private fun ActivitySuggestionCard(
                             tint = Color.White,
                             modifier = Modifier.size(14.dp)
                         )
-                        Text(text = "AI Pick", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(text = stringResource(com.example.damandroid.R.string.ai_pick), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                 }
             }
@@ -833,7 +834,7 @@ private fun ActivitySuggestionCard(
                             contentPadding = PaddingValues(horizontal = 28.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = "Join",
+                                text = stringResource(com.example.damandroid.R.string.join),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = theme.iconOnAccent
@@ -992,8 +993,8 @@ private fun RealMapView(
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { androidx.compose.material3.Text("Permission de localisation requise") },
-            text = { androidx.compose.material3.Text("Pour afficher votre position et les activités proches, nous avons besoin de votre permission de localisation.") },
+            title = { androidx.compose.material3.Text(stringResource(com.example.damandroid.R.string.location_permission_required)) },
+            text = { androidx.compose.material3.Text(stringResource(com.example.damandroid.R.string.location_permission_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {

@@ -6,9 +6,11 @@ import com.example.damandroid.api.ActivityMessageDto
 import com.example.damandroid.api.ActivityParticipantDto
 import com.example.damandroid.api.ActivityRoomRepository
 import com.example.damandroid.api.ActivityRoomWebSocketService
+import com.example.damandroid.api.RetrofitClient
 import com.example.damandroid.auth.UserSession
 import com.example.damandroid.domain.model.HomeActivity
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,9 +21,11 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.util.Log
 
 data class ActivityRoomUiState(
     val isLoading: Boolean = false,
@@ -36,7 +40,11 @@ data class ActivityRoomUiState(
     val typingUsers: Map<String, Boolean> = emptyMap(),
     val creatorId: String? = null,
     val currentUserId: String? = null,
-    val isCurrentUserParticipant: Boolean = false
+    val isCurrentUserParticipant: Boolean = false,
+    val weather: com.example.damandroid.api.WeatherResponse? = null,
+    val isLoadingWeather: Boolean = false,
+    val activityLatitude: Double? = null,
+    val activityLongitude: Double? = null
 )
 
 data class ActivityChatMessage(
@@ -72,6 +80,7 @@ class ActivityRoomViewModel(
     val activityCompleted: SharedFlow<String> = _activityCompleted.asSharedFlow()
 
     private val webSocketService = ActivityRoomWebSocketService()
+    private val openWeatherService = RetrofitClient.openWeatherService
 
     init {
         loadData()
@@ -151,6 +160,15 @@ class ActivityRoomViewModel(
             // Récupérer le creatorId depuis les détails de l'activité
             if (activityResult is ActivityRoomRepository.ActivityRoomResult.Success) {
                 creatorId = activityResult.data.getCreatorId()
+                // Récupérer les coordonnées GPS de l'activité pour la météo
+                val lat = activityResult.data.latitude
+                val lon = activityResult.data.longitude
+                _uiState.update { it.copy(activityLatitude = lat, activityLongitude = lon) }
+                
+                // Charger la météo si on a les coordonnées
+                if (lat != null && lon != null) {
+                    loadWeather(lat, lon)
+                }
             }
 
             // Vérifier si l'utilisateur actuel est participant
@@ -351,6 +369,42 @@ class ActivityRoomViewModel(
 
     fun refresh() {
         loadData()
+        // Recharger la météo si on a les coordonnées
+        val state = _uiState.value
+        if (state.activityLatitude != null && state.activityLongitude != null) {
+            loadWeather(state.activityLatitude!!, state.activityLongitude!!)
+        }
+    }
+    
+    /**
+     * Charger la météo pour l'emplacement de l'activité
+     */
+    private fun loadWeather(lat: Double, lon: Double) {
+        viewModelScope.launch {
+            try {
+                _uiState.update { it.copy(isLoadingWeather = true) }
+                
+                val weatherResponse = withContext(Dispatchers.IO) {
+                    openWeatherService.getCurrentWeather(lat = lat, lon = lon)
+                }
+                
+                if (weatherResponse.isSuccessful) {
+                    val weather = weatherResponse.body()
+                    if (weather != null) {
+                        Log.d("ActivityRoomViewModel", "🌤️ Weather loaded: ${weather.getTemperature()}, ${weather.getDescription()}")
+                        _uiState.update { it.copy(weather = weather, isLoadingWeather = false) }
+                    } else {
+                        _uiState.update { it.copy(isLoadingWeather = false) }
+                    }
+                } else {
+                    Log.e("ActivityRoomViewModel", "❌ Failed to load weather: ${weatherResponse.code()}")
+                    _uiState.update { it.copy(isLoadingWeather = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("ActivityRoomViewModel", "❌ Error loading weather", e)
+                _uiState.update { it.copy(isLoadingWeather = false) }
+            }
+        }
     }
 
     fun clearError() {
@@ -444,13 +498,15 @@ class ActivityRoomViewModel(
     }
 
     private fun convertToParticipant(dto: ActivityParticipantDto): ActivityParticipant {
+        // Utiliser le nom du DTO ou un nom par défaut si null
+        val participantName = dto.name ?: "Participant"
         val avatar = dto.profileImageUrl 
-            ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${dto.name}"
+            ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${dto.getParticipantId()}"
         val status = if (dto.isHost) "Host" else "Joined"
         
         return ActivityParticipant(
             id = dto.getParticipantId(),
-            name = dto.name,
+            name = participantName,
             avatar = avatar,
             status = status
         )

@@ -59,6 +59,7 @@ import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
 import androidx.compose.ui.text.style.TextAlign
+import com.example.damandroid.util.stringResource
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -180,11 +181,11 @@ private fun HeaderSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Messages", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = palette.headerText)
+            Text(text = stringResource(com.example.damandroid.R.string.messages), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = palette.headerText)
             IconButton(onClick = onNewChatClick) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "New Chat",
+                    contentDescription = stringResource(com.example.damandroid.R.string.new_chat),
                     tint = palette.headerText
                 )
             }
@@ -192,7 +193,7 @@ private fun HeaderSection(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchChange,
-            placeholder = { Text(text = "Search conversations...", color = palette.searchPlaceholder) },
+            placeholder = { Text(text = stringResource(com.example.damandroid.R.string.search_conversations), color = palette.searchPlaceholder) },
             leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = palette.searchIcon) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -504,8 +505,8 @@ private fun GroupAvatars(
 private fun EmptyState(palette: ChatPalette) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = "No conversations yet", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.headerText)
-            Text(text = "Start a new chat or join an activity to make connections.", fontSize = 13.sp, color = palette.searchPlaceholder, textAlign = TextAlign.Center)
+            Text(text = stringResource(com.example.damandroid.R.string.no_conversations_yet), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.headerText)
+            Text(text = stringResource(com.example.damandroid.R.string.start_new_chat_message), fontSize = 13.sp, color = palette.searchPlaceholder, textAlign = TextAlign.Center)
         }
     }
 }

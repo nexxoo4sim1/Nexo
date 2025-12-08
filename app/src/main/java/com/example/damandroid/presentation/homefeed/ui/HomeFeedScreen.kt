@@ -29,6 +29,7 @@ import com.example.damandroid.presentation.achievements.ui.components.BadgeUnloc
 import com.example.damandroid.presentation.achievements.ui.components.LevelUpDialog
 import com.example.damandroid.presentation.achievements.ui.components.ChallengeCompletedDialog
 import com.example.damandroid.presentation.achievements.NotificationDisplayStore
+import com.example.damandroid.util.stringResource
 import kotlinx.coroutines.launch
 
 @Composable
@@ -44,6 +45,8 @@ fun HomeFeedRoute(
     onCreateClick: (() -> Unit)?,
     onNotificationsClick: (() -> Unit)?,
     onChatClick: ((String, String, String?, Boolean) -> Unit)? = null,
+    onCoachDashboardClick: (() -> Unit)? = null,
+    onPremiumClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -137,6 +140,8 @@ fun HomeFeedRoute(
         onNotificationsClick = onNotificationsClick,
         viewModel = viewModel,
         onChatClick = onChatClick,
+        onCoachDashboardClick = onCoachDashboardClick,
+        onPremiumClick = onPremiumClick,
         modifier = modifier
     )
 }
@@ -162,6 +167,8 @@ fun HomeFeedScreen(
     onNotificationsClick: (() -> Unit)?,
     viewModel: HomeFeedViewModel,
     onChatClick: ((String, String, String?, Boolean) -> Unit)? = null,
+    onCoachDashboardClick: (() -> Unit)? = null,
+    onPremiumClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -201,6 +208,8 @@ fun HomeFeedScreen(
                 onEventDetailsClick = onEventDetailsClick,
                 onCreateClick = onCreateClick,
                 onNotificationsClick = onNotificationsClick,
+                onCoachDashboardClick = onCoachDashboardClick,
+                onPremiumClick = onPremiumClick,
                 onActivityTypeFilterChange = { filter ->
                     viewModel.onActivityTypeFilterChange(filter)
                 },
@@ -242,19 +251,19 @@ private fun JoinGroupAlertHandler(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("Rejoindre le groupe ?")
+            Text(stringResource(com.example.damandroid.R.string.join_group))
         },
         text = {
-            Text("Voulez-vous rejoindre le groupe de chat pour \"${activity.title}\" ?")
+            Text(stringResource(com.example.damandroid.R.string.join_group_message, activity.title))
         },
         confirmButton = {
             Button(onClick = onConfirm) {
-                Text("Oui")
+                Text(stringResource(com.example.damandroid.R.string.yes))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Non")
+                Text(stringResource(com.example.damandroid.R.string.no))
             }
         }
     )

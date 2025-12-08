@@ -56,13 +56,18 @@ class NotificationsRemoteDataSourceImpl(
             achievementResponse.notifications.map { achievementNotif ->
                 // Convertir les notifications d'achievements en NotificationDto
                 NotificationDto(
-                    id = "achievement_${achievementNotif.id}",
+                    id = if (achievementNotif.type == "activity_review_request") {
+                        achievementNotif.id // Utiliser l'ID original pour les reviews
+                    } else {
+                        "achievement_${achievementNotif.id}"
+                    },
                     type = when (achievementNotif.type) {
                         "badge_unlocked" -> "achievement"
                         "xp_earned" -> "xp_earned"
                         "level_up" -> "level_up"
                         "challenge_completed" -> "challenge_completed"
                         "streak_updated" -> "streak_updated"
+                        "activity_review_request" -> "activity_review_request"
                         else -> "achievement"
                     },
                     title = achievementNotif.title,
@@ -85,6 +90,11 @@ class NotificationsRemoteDataSourceImpl(
                         "challenge_completed" -> mapOf(
                             "challengeName" to (achievementNotif.metadata?.get("challengeName")?.toString() ?: ""),
                             "xpReward" to (achievementNotif.metadata?.get("xpReward")?.toString() ?: "0")
+                        )
+                        "activity_review_request" -> mapOf(
+                            "activityId" to (achievementNotif.metadata?.get("activityId")?.toString() ?: ""),
+                            "activityName" to (achievementNotif.metadata?.get("activityName")?.toString() ?: ""),
+                            "activityTitle" to (achievementNotif.metadata?.get("activityTitle")?.toString() ?: achievementNotif.metadata?.get("activityName")?.toString() ?: "")
                         )
                         else -> emptyMap()
                     }

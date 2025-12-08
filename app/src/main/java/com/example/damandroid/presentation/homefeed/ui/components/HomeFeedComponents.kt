@@ -42,6 +42,9 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,8 +64,14 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,6 +93,7 @@ import com.example.damandroid.presentation.homefeed.model.HomeFeedUiState
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 
 
 @Composable
@@ -104,12 +114,65 @@ fun HomeFeedContent(
     onNotificationsClick: (() -> Unit)?,
     onActivityTypeFilterChange: ((com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter) -> Unit)? = null,
     onChatNowClick: ((HomeActivity) -> Unit)? = null,
+    onCoachDashboardClick: (() -> Unit)? = null,
+    onPremiumClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit
 ) {
     val themeController = LocalThemeController.current
     val appColors = rememberAppThemeColors(themeController.isDarkMode)
     val isDark = appColors.isDark
+    
+    // Vérifier si l'utilisateur est un coach vérifié
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val verificationStore = remember { com.example.damandroid.data.local.CoachVerificationStore(context) }
+    val isCoachVerified = remember { verificationStore.isCoachVerified() }
+    
+    // ============================================================
+    // VÉRIFICATION DES LIMITES POUR LES SESSIONS
+    // ============================================================
+    val canCreateSession = remember {
+        mutableStateOf<Boolean?>(null) // null = en cours de vérification
+    }
+    
+    // Fonction pour vérifier les limites
+    val checkSessionLimits = {
+        // Utiliser la variable isCoachVerified déjà définie
+        if (isCoachVerified) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    val subscriptionApiService = com.example.damandroid.api.RetrofitClient.subscriptionApiService
+                    val response = subscriptionApiService.checkActivityLimit()
+                    
+                    if (response.isSuccessful && response.body() != null) {
+                        val checkLimit = response.body()!!
+                        canCreateSession.value = checkLimit.canCreate
+                        
+                        android.util.Log.d(
+                            "HomeFeedContent", 
+                            "✅ Session limit check: canCreate=${checkLimit.canCreate}, " +
+                            "used=${checkLimit.activitiesUsed}/${checkLimit.activitiesLimit}, " +
+                            "freeRemaining=${checkLimit.freeActivitiesRemaining}"
+                        )
+                    } else {
+                        canCreateSession.value = true
+                        android.util.Log.w("HomeFeedContent", "⚠️ Failed to check limit, allowing session creation")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("HomeFeedContent", "❌ Error checking limit: ${e.message}", e)
+                    canCreateSession.value = true
+                }
+            }
+        } else {
+            // Utilisateur normal (pas coach vérifié) : toujours permettre
+            canCreateSession.value = true
+        }
+    }
+    
+    // Vérifier les limites au chargement
+    LaunchedEffect(Unit) {
+        checkSessionLimits()
+    }
 
     // Soft lavender purple gradient background
     val backgroundBrush = Brush.verticalGradient(
@@ -129,9 +192,10 @@ fun HomeFeedContent(
     val cardBorder = if (isDark) appColors.cardBorder else Color(0xFFE2E8F0)
     val chipBackground = if (isDark) appColors.subtleSurface else Color(0xFFF7FAFC)
     val chipBorder = if (isDark) appColors.subtleBorder else Color(0xFFE2E8F0)
-    val accentPurple = appColors.accentPurple
-    val accentPink = appColors.accentPink
-    val accentBlue = appColors.accentBlue
+    // Utiliser les couleurs White Label si activées
+    val accentPurple = appColors.whiteLabelPrimary ?: appColors.accentPurple
+    val accentPink = appColors.whiteLabelAccent ?: appColors.accentPink
+    val accentBlue = appColors.whiteLabelSecondary ?: appColors.accentBlue
     val accentGreen = if (isDark) appColors.accentGreen else Color(0xFF86EFAC)
     val accentRed = appColors.danger
     val savedInactive = if (isDark) appColors.subtleBorder else Color(0xFFCBD5E0)
@@ -201,19 +265,59 @@ fun HomeFeedContent(
                     Column(
                         modifier = Modifier.weight(1f)
                     ) {
+                        // Nom de l'entreprise White Label ou "Discover"
+                        val companyName = com.example.damandroid.ui.theme.WhiteLabelManager.getCompanyName("Discover")
+                        val isWhiteLabelActive = com.example.damandroid.ui.theme.WhiteLabelManager.isEnabled()
+                        
+                        // Log pour déboguer
+                        androidx.compose.runtime.LaunchedEffect(companyName, isWhiteLabelActive) {
+                            android.util.Log.d("HomeFeed", "White Label - Company Name: $companyName, Active: $isWhiteLabelActive")
+                            android.util.Log.d("HomeFeed", "White Label - Primary Color: ${appColors.whiteLabelPrimary}")
+                        }
+                        
                         Text(
-                            text = "Discover",
+                            text = if (isWhiteLabelActive && companyName != "Discover") companyName else "Discover",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black,
+                            color = if (isWhiteLabelActive) accentPurple else Color.Black,
                             letterSpacing = (-0.5).sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Near You",
-                            fontSize = 14.sp,
-                            color = Color(0xFF9CA3AF)
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Near You",
+                                fontSize = 14.sp,
+                                color = Color(0xFF9CA3AF)
+                            )
+                            // Badge Premium Plan
+                            PremiumPlanBadge(
+                                onPremiumClick = onPremiumClick,
+                                appColors = appColors,
+                                cardSurface = cardSurface,
+                                cardBorder = cardBorder,
+                                accentPurple = accentPurple,
+                                titleColor = titleText
+                            )
+                            // Badge White Label si actif
+                            if (com.example.damandroid.ui.theme.WhiteLabelManager.isEnabled()) {
+                                Surface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    color = accentPurple.copy(alpha = 0.1f),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, accentPurple.copy(alpha = 0.3f))
+                                ) {
+                                    Text(
+                                        text = stringResource(com.example.damandroid.R.string.white_label_check),
+                                        fontSize = 11.sp,
+                                        color = accentPurple,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
 
                     // Notification Bell with white circle background
@@ -251,7 +355,7 @@ fun HomeFeedContent(
                             .height(52.dp),
                         placeholder = { 
                             Text(
-                                "Search activities...", 
+                                stringResource(com.example.damandroid.R.string.search_activities), 
                                 fontSize = 15.sp, 
                                 color = Color(0xFF9CA3AF)
                             ) 
@@ -366,6 +470,42 @@ fun HomeFeedContent(
                 items = displayedActivities,
                 key = { it.id }
             ) { activity ->
+                // Vérifier le statut de paiement pour les activités coach
+                val hasPaid = remember(activity.id) {
+                    mutableStateOf(false)
+                }
+                
+                // Pour les activités coach :
+                // - Si l'activité est gratuite (price = 0 ou null), hasPaid = true (toujours afficher Join)
+                // - Si l'activité est payante, vérifier le statut de paiement
+                if (state.activityTypeFilter == com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.COACH) {
+                    if (activity.price == null || activity.price == 0.0) {
+                        // Activité gratuite : toujours afficher Join
+                        hasPaid.value = true
+                    } else {
+                        // Activité payante : vérifier le statut de paiement
+                        LaunchedEffect(activity.id) {
+                            try {
+                                val token = com.example.damandroid.auth.UserSession.token
+                                if (token != null) {
+                                    val paymentApiService = com.example.damandroid.api.RetrofitClient.paymentApiService
+                                    val response = paymentApiService.checkPayment(
+                                        bearerToken = "Bearer $token",
+                                        activityId = activity.id
+                                    )
+                                    if (response.isSuccessful && response.body() != null) {
+                                        val checkResponse = response.body()!!
+                                        hasPaid.value = checkResponse.hasPaid && checkResponse.isParticipant
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                android.util.Log.e("HomeFeedComponents", "Error checking payment status: ${e.message}")
+                                hasPaid.value = false
+                            }
+                        }
+                    }
+                }
+                
                 ActivityCard(
                     activity = activity,
                     activityType = state.activityTypeFilter,
@@ -394,7 +534,8 @@ fun HomeFeedContent(
                     },
                     onActivityClick = { onActivityClick(activity) },
                     onDetailsClick = { onEventDetailsClick?.invoke(activity.id) },
-                    onChatNowClick = onChatNowClick?.let { { it(activity) } }
+                    onChatNowClick = onChatNowClick?.let { { it(activity) } },
+                    hasPaid = hasPaid.value
                 )
             }
         }
@@ -417,28 +558,79 @@ fun HomeFeedContent(
             )
         }
 
-        // Floating Action Button for creating activity
+        // Floating Action Buttons
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = 100.dp, end = 20.dp),
             contentAlignment = Alignment.BottomEnd
         ) {
-            FloatingActionButton(
-                onClick = { onCreateClick?.invoke() },
-                modifier = Modifier.size(56.dp),
-                shape = CircleShape,
-                containerColor = Color(0xFFF5F5F5), // Light grey/off-white
-                elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 4.dp
-                )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.End
             ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Create Activity",
-                    tint = Color.Black,
-                    modifier = Modifier.size(24.dp)
-                )
+                // Floating Action Button for Coach Dashboard (only for verified coaches) - Top button
+                // Masquer si limite atteinte (canCreateSession = false)
+                if (isCoachVerified && onCoachDashboardClick != null) {
+                    if (canCreateSession.value != false) {
+                        // Afficher le bouton normal : Créer Session
+                        FloatingActionButton(
+                            onClick = { onCoachDashboardClick.invoke() },
+                            modifier = Modifier.size(56.dp),
+                            shape = CircleShape,
+                            containerColor = Color.White,
+                            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
+                                defaultElevation = 4.dp
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.FitnessCenter,
+                                contentDescription = "Create Session",
+                                tint = Color.Black,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    } else {
+                        // Bouton alternatif : Upgrade to Premium
+                        FloatingActionButton(
+                            onClick = { 
+                                // Rediriger vers les plans premium
+                                onPremiumClick?.invoke()
+                            },
+                            modifier = Modifier.size(56.dp),
+                            shape = CircleShape,
+                            containerColor = appColors.accentPurple, // Couleur différente pour indiquer premium
+                            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
+                                defaultElevation = 4.dp
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star, // Icône étoile pour premium
+                                contentDescription = "Upgrade to Premium",
+                                tint = Color.White,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                }
+                
+                // Floating Action Button for creating activity - Bottom button
+                FloatingActionButton(
+                    onClick = { onCreateClick?.invoke() },
+                    modifier = Modifier.size(56.dp),
+                    shape = CircleShape,
+                    containerColor = Color(0xFFF5F5F5), // Light grey/off-white
+                    elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 4.dp
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Create Activity",
+                        tint = Color.Black,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
 
@@ -607,11 +799,97 @@ private fun QuickMatchCard(
                 
                 // Title
                 Text(
-                    text = "Quick Match",
+                    text = stringResource(com.example.damandroid.R.string.quick_match),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Badge affichant le plan premium actuel de l'utilisateur
+ */
+@Composable
+private fun PremiumPlanBadge(
+    onPremiumClick: (() -> Unit)?,
+    appColors: AppThemeColors,
+    cardSurface: Color,
+    cardBorder: Color,
+    accentPurple: Color,
+    titleColor: Color
+) {
+    var currentPlanType by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
+    
+    // Charger le plan premium actuel
+    LaunchedEffect(Unit) {
+        try {
+            val token = com.example.damandroid.auth.UserSession.token
+            if (token != null) {
+                val subscriptionApiService = com.example.damandroid.api.RetrofitClient.subscriptionApiService
+                val response = subscriptionApiService.getMySubscription()
+                if (response.isSuccessful && response.body() != null) {
+                    currentPlanType = response.body()?.type
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PremiumPlanBadge", "Error loading subscription: ${e.message}")
+        } finally {
+            isLoading = false
+        }
+    }
+    
+    // Afficher uniquement si l'utilisateur a un plan premium (pas free)
+    if (!isLoading && currentPlanType != null && currentPlanType != "free") {
+        val planDisplayName = when (currentPlanType) {
+            "premium_normal" -> stringResource(com.example.damandroid.R.string.premium_subscription)
+            "premium_gold" -> stringResource(com.example.damandroid.R.string.gold)
+            "premium_platinum" -> stringResource(com.example.damandroid.R.string.platinum)
+            else -> null
+        }
+        
+        val planColor = when (currentPlanType) {
+            "premium_normal" -> Color(0xFF8B5CF6) // Purple
+            "premium_gold" -> Color(0xFFFFB800) // Gold
+            "premium_platinum" -> Color(0xFF6366F1) // Indigo
+            else -> accentPurple
+        }
+        
+        if (planDisplayName != null) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = planColor.copy(alpha = 0.15f),
+                border = BorderStroke(1.dp, planColor.copy(alpha = 0.3f)),
+                modifier = Modifier
+                    .height(22.dp)
+                    .clickable(enabled = onPremiumClick != null) {
+                        onPremiumClick?.invoke()
+                    }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .wrapContentHeight(Alignment.CenterVertically),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.WorkspacePremium,
+                        contentDescription = null,
+                        tint = planColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = planDisplayName,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = planColor,
+                        letterSpacing = 0.2.sp
+                    )
+                }
             }
         }
     }
@@ -670,7 +948,7 @@ private fun AIMatchmakerCard(
                 
                 // Title
                 Text(
-                    text = "AI Matchmaker",
+                    text = stringResource(com.example.damandroid.R.string.ai_matchmaker),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -709,14 +987,14 @@ private fun ExploreMoreCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Explore More",
+                    text = stringResource(com.example.damandroid.R.string.explore_more),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Browse sports & discover new people",
+                    text = stringResource(com.example.damandroid.R.string.browse_sports_discover),
                     fontSize = 14.sp,
                     color = Color(0xFFA8A8A8)
                 )
@@ -760,7 +1038,8 @@ private fun ActivityCard(
     onSaveToggle: () -> Unit,
     onActivityClick: () -> Unit,
     onDetailsClick: () -> Unit,
-    onChatNowClick: (() -> Unit)? = null
+    onChatNowClick: (() -> Unit)? = null,
+    hasPaid: Boolean = false // Statut de paiement pour les activités coach
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -789,9 +1068,9 @@ private fun ActivityCard(
                         modifier = Modifier.size(40.dp),
                         color = Color.Transparent
                     ) {
-                        if (activity.hostAvatar.isNotEmpty()) {
+                        if (!activity.hostAvatar.isNullOrEmpty()) {
                             AsyncImage(
-                                model = activity.hostAvatar,
+                                model = activity.hostAvatar!!,
                                 contentDescription = null,
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -838,7 +1117,7 @@ private fun ActivityCard(
                                         modifier = Modifier.height(22.dp)
                                     ) {
                                         Text(
-                                            text = "Coach",
+                                            text = stringResource(com.example.damandroid.R.string.coach),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color.White,
@@ -861,7 +1140,7 @@ private fun ActivityCard(
                                         modifier = Modifier.height(22.dp)
                                     ) {
                                         Text(
-                                            text = "Individual",
+                                            text = stringResource(com.example.damandroid.R.string.individual),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color(0xFF0284C7), // Deeper blue text
@@ -985,7 +1264,7 @@ private fun ActivityCard(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Pour Coach : toujours afficher "Details" et "Join"
+                    // Pour Coach : afficher "Details" et "Join" seulement si le paiement est confirmé
                     // Pour Individual : afficher "Chat Now" ou "Completed"
                     if (activityType == com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.COACH) {
                         OutlinedButton(
@@ -1004,21 +1283,24 @@ private fun ActivityCard(
                             )
                         }
 
-                        Button(
-                            onClick = onActivityClick,
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF10B981) // Better green color
-                            ),
-                            modifier = Modifier.height(32.dp)
-                        ) {
-                            Text(
-                                text = "Join",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                                letterSpacing = 0.3.sp
-                            )
+                        // Afficher "Join" uniquement si le paiement est confirmé
+                        if (hasPaid) {
+                            Button(
+                                onClick = onActivityClick,
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF10B981) // Better green color
+                                ),
+                                modifier = Modifier.height(32.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(com.example.damandroid.R.string.join),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    letterSpacing = 0.3.sp
+                                )
+                            }
                         }
                     } else {
                         // Individual : vérifier si l'activité est complète
@@ -1036,7 +1318,7 @@ private fun ActivityCard(
                                 modifier = Modifier.height(32.dp)
                             ) {
                                 Text(
-                                    text = "Chat Now",
+                                    text = stringResource(com.example.damandroid.R.string.chat_now),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White,
@@ -1052,7 +1334,7 @@ private fun ActivityCard(
                                 modifier = Modifier.height(32.dp)
                             ) {
                                 Text(
-                                    text = "Completed",
+                                    text = stringResource(com.example.damandroid.R.string.completed),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = secondaryText,
@@ -1093,12 +1375,36 @@ private fun getFilteredActivitiesByType(
             }
         }
         com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.COACH -> {
-            // Données statiques pour Coach (toujours statiques, pas depuis le backend)
-            sampleCoachActivities
+            // Filtrer les activités qui ont un prix (sessions de coach)
+            // Si on utilise des données statiques, on les garde, sinon on filtre depuis le backend
+            if (usingSampleData) {
+                sampleCoachActivities
+            } else {
+                // Filtrer les activités avec un prix défini (price != null && price > 0)
+                val coachActivities = activities.filter { activity ->
+                    val hasPrice = activity.price != null && activity.price > 0
+                    android.util.Log.d("HomeFeedFilter", "Activity '${activity.title}': price=${activity.price}, hasPrice=$hasPrice")
+                    hasPrice
+                }
+                android.util.Log.d("HomeFeedFilter", "COACH filter: ${activities.size} total activities, ${coachActivities.size} with price")
+                coachActivities
+            }
         }
         com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.INDIVIDUAL -> {
-            // Activités dynamiques depuis le backend (toutes les activités du backend)
-            activities
+            // Filtrer les activités qui n'ont PAS de prix (activités individuelles)
+            // Si on utilise des données statiques, on affiche toutes les activités
+            if (usingSampleData) {
+                activities
+            } else {
+                // Filtrer les activités sans prix (price == null || price == 0.0)
+                val individualActivities = activities.filter { activity ->
+                    val noPrice = activity.price == null || activity.price == 0.0
+                    android.util.Log.d("HomeFeedFilter", "Activity '${activity.title}': price=${activity.price}, noPrice=$noPrice")
+                    noPrice
+                }
+                android.util.Log.d("HomeFeedFilter", "INDIVIDUAL filter: ${activities.size} total activities, ${individualActivities.size} without price")
+                individualActivities
+            }
         }
     }
 }
@@ -1149,9 +1455,9 @@ private fun ActivityTypeFilterRow(
                 ) {
                     Text(
                         text = when (filter) {
-                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.MINE -> "Mine"
-                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.COACH -> "Coach"
-                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.INDIVIDUAL -> "Individual"
+                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.MINE -> stringResource(com.example.damandroid.R.string.mine)
+                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.COACH -> stringResource(com.example.damandroid.R.string.coach)
+                            com.example.damandroid.presentation.homefeed.model.ActivityTypeFilter.INDIVIDUAL -> stringResource(com.example.damandroid.R.string.individual)
                         },
                         fontSize = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -1313,14 +1619,14 @@ private fun FilterSheet(
             ) {
                 Column {
                     Text(
-                        text = "Filters",
+                        text = stringResource(com.example.damandroid.R.string.filters),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = titleColor
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Customize your activity search preferences",
+                        text = stringResource(com.example.damandroid.R.string.customize_search_preferences),
                         fontSize = 14.sp,
                         color = subtitleColor
                     )
@@ -1342,7 +1648,7 @@ private fun FilterSheet(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Sport Type",
+                text = stringResource(com.example.damandroid.R.string.sport_type_filter),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = titleColor,
@@ -1403,7 +1709,7 @@ private fun FilterSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Distance: ${filterDistance.toInt()} miles",
+                    text = stringResource(com.example.damandroid.R.string.distance_miles, filterDistance.toInt()),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = titleColor
@@ -1450,4 +1756,3 @@ private fun FilterSheet(
         }
     }
 }
-

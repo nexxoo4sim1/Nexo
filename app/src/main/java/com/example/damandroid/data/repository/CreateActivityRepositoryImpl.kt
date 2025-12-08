@@ -15,7 +15,9 @@ class CreateActivityRepositoryImpl(
     override suspend fun getSportCategories(): List<SportCategory> =
         remoteDataSource.fetchSportCategories().map { it.toCreateActivityDomain() }
 
-    override suspend fun createActivity(form: CreateActivityForm): CreateActivityResult =
-        remoteDataSource.createActivity(form.toDto(latitude = null, longitude = null)).toDomain()
+    override suspend fun createActivity(form: CreateActivityForm): CreateActivityResult {
+        // Le form contient maintenant latitude et longitude, donc on peut les utiliser directement
+        return remoteDataSource.createActivity(form.toDto()).toDomain()
+    }
 }
 

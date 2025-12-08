@@ -54,9 +54,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -67,6 +70,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import com.example.damandroid.domain.model.AICoachOverview
 import com.example.damandroid.domain.model.Challenge
 import com.example.damandroid.domain.model.Suggestion
@@ -76,6 +81,7 @@ import com.example.damandroid.presentation.ai.model.AICoachTab
 import com.example.damandroid.presentation.ai.model.AICoachUiState
 import com.example.damandroid.presentation.ai.viewmodel.AICoachViewModel
 import com.example.damandroid.ui.theme.LocalThemeController
+import com.example.damandroid.util.stringResource
 import kotlin.math.max
 
 @Composable
@@ -92,6 +98,13 @@ fun AICoachRoute(
     val activity = context as? androidx.appcompat.app.AppCompatActivity ?: context as? android.app.Activity
     
     android.util.Log.d("AICoachScreen", "🔍 Activity check: context=$context, activity=$activity")
+    
+    // Charger la météo au démarrage si pas encore chargée
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (uiState.weather == null && !uiState.isLoadingWeather) {
+            viewModel.loadWeather()
+        }
+    }
     
     AICoachScreen(
         state = uiState,
@@ -142,14 +155,20 @@ fun AICoachScreen(
         state.error != null -> ErrorState(state.error, onRefresh, modifier)
         else -> {
             val overview = state.overview ?: sampleAICoachOverview
+            val context = androidx.compose.ui.platform.LocalContext.current
             ContentState(
                 overview = overview,
                 selectedTab = state.selectedTab,
+                weather = state.weather,
+                isLoadingWeather = state.isLoadingWeather,
+                youtubeVideos = state.youtubeVideos,
+                isLoadingVideos = state.isLoadingVideos,
                 onBack = onBack,
                 onTabSelected = onTabSelected,
                 onStartChallenge = onStartChallenge,
                 onFindPartner = onFindPartner,
                 onSuggestionJoin = onSuggestionJoin,
+                context = context,
                 modifier = modifier
             )
         }
@@ -174,7 +193,7 @@ private fun ErrorState(
             Text(text = message, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(onClick = onRetry) {
-                Text(text = "Retry")
+                Text(text = stringResource(com.example.damandroid.R.string.retry))
             }
         }
     }
@@ -203,7 +222,7 @@ private fun GoogleFitSyncRequiredState(
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Synchronisation Fitness requise",
+                text = stringResource(com.example.damandroid.R.string.sync_fitness_required),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -220,7 +239,7 @@ private fun GoogleFitSyncRequiredState(
                 onClick = onRequestSync,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Connecter Strava")
+                Text(stringResource(com.example.damandroid.R.string.connect_strava))
             }
             Spacer(modifier = Modifier.height(12.dp))
             // Bouton pour vérifier les permissions après avoir accordé dans Strava
@@ -229,7 +248,7 @@ private fun GoogleFitSyncRequiredState(
                     onClick = onCheckPermissions,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("J'ai accordé les permissions - Vérifier")
+                    Text(stringResource(com.example.damandroid.R.string.permissions_granted_check))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -237,7 +256,7 @@ private fun GoogleFitSyncRequiredState(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Retour")
+                Text(stringResource(com.example.damandroid.R.string.back))
             }
         }
     }
@@ -247,11 +266,16 @@ private fun GoogleFitSyncRequiredState(
 private fun ContentState(
     overview: AICoachOverview,
     selectedTab: AICoachTab,
+    weather: com.example.damandroid.api.WeatherResponse?,
+    isLoadingWeather: Boolean,
+    youtubeVideos: List<com.example.damandroid.data.service.YouTubeVideo>,
+    isLoadingVideos: Boolean,
     onBack: () -> Unit,
     onTabSelected: (AICoachTab) -> Unit,
     onStartChallenge: (() -> Unit)?,
     onFindPartner: (() -> Unit)?,
     onSuggestionJoin: ((Suggestion) -> Unit)?,
+    context: android.content.Context,
     modifier: Modifier = Modifier
 ) {
     val themeController = LocalThemeController.current
@@ -278,7 +302,7 @@ private fun ContentState(
             when (selectedTab) {
                 AICoachTab.OVERVIEW -> {
                     item { WeeklyStatsCard(overview.weeklyStats, palette) }
-                    item { WeatherCard(palette) }
+                    item { WeatherCard(weather = weather, isLoading = isLoadingWeather, palette = palette) }
                     item { SectionTitle("Active Challenges", palette) }
                     items(overview.challenges, key = { it.id }) { challenge ->
                         ChallengeCard(challenge = challenge, palette = palette)
@@ -292,7 +316,13 @@ private fun ContentState(
                     }
                 }
                 AICoachTab.SUGGESTIONS -> {
-                    item { PersonalizedBanner(palette) }
+                    item {
+                        Column {
+                            PersonalizedBanner(palette)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            SectionTitle(text = "🎯 Activités suggérées", palette = palette)
+                        }
+                    }
                     items(overview.suggestions, key = { it.id }) { suggestion ->
                         SuggestionCard(
                             suggestion = suggestion,
@@ -303,9 +333,31 @@ private fun ContentState(
                     }
                 }
                 AICoachTab.TIPS -> {
-                    item { VideoLibraryCard(palette) }
-                    items(overview.workoutTips, key = { it.id }) { tip ->
-                        TipCard(tip = tip, palette = palette)
+                    item {
+                        Column {
+                            VideoLibraryCard(
+                                palette = palette,
+                                videos = youtubeVideos,
+                                isLoading = isLoadingVideos,
+                                onVideoClick = { videoId ->
+                                    // Ouvrir la vidéo YouTube dans l'application ou le navigateur
+                                    // Utiliser FLAG_ACTIVITY_NEW_TASK pour permettre de revenir à l'application avec le bouton back
+                                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$videoId"))
+                                    intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    context.startActivity(intent)
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            // Afficher tous les conseils personnalisés dans "Tips"
+                            if (overview.workoutTips.isNotEmpty()) {
+                                SectionTitle(text = "💡 Conseils personnalisés pour vous", palette = palette)
+                            }
+                        }
+                    }
+                    if (overview.workoutTips.isNotEmpty()) {
+                        items(overview.workoutTips, key = { it.id }) { tip ->
+                            TipCard(tip = tip, palette = palette)
+                        }
                     }
                 }
             }
@@ -352,7 +404,7 @@ private fun CoachHeader(onBack: () -> Unit, palette: CoachPalette) {
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "AI Coach",
+                        text = stringResource(com.example.damandroid.R.string.ai_coach),
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
                         color = palette.primaryText,
@@ -393,7 +445,7 @@ private fun MotivationCard(palette: CoachPalette) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Keep going! You're doing great! 💪",
+                text = stringResource(com.example.damandroid.R.string.keep_going),
                 fontSize = 12.sp,
                 color = Color.White.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center
@@ -491,7 +543,7 @@ private fun WeeklyStatsCard(stats: WeeklyStats, palette: CoachPalette) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "This Week",
+                    text = stringResource(com.example.damandroid.R.string.this_week),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.primaryText
@@ -501,7 +553,7 @@ private fun WeeklyStatsCard(stats: WeeklyStats, palette: CoachPalette) {
                     color = palette.accentTeal
                 ) {
                     Text(
-                        text = "${stats.streak} day streak 🔥",
+                        text = stringResource(com.example.damandroid.R.string.day_streak, stats.streak),
                         fontSize = 11.sp,
                         color = palette.iconOnAccent,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -515,9 +567,9 @@ private fun WeeklyStatsCard(stats: WeeklyStats, palette: CoachPalette) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                StatItem(value = stats.workouts.toString(), label = "Workouts", color = palette.accentPurple)
-                StatItem(value = stats.calories.toString(), label = "Calories", color = palette.accentOrange)
-                StatItem(value = stats.minutes.toString(), label = "Minutes", color = palette.accentBlue)
+                StatItem(value = stats.workouts.toString(), label = stringResource(com.example.damandroid.R.string.workouts), color = palette.accentPurple)
+                StatItem(value = stats.calories.toString(), label = stringResource(com.example.damandroid.R.string.calories), color = palette.accentOrange)
+                StatItem(value = stats.minutes.toString(), label = stringResource(com.example.damandroid.R.string.minutes), color = palette.accentBlue)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -528,7 +580,7 @@ private fun WeeklyStatsCard(stats: WeeklyStats, palette: CoachPalette) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Weekly goal", fontSize = 12.sp, color = palette.mutedText)
+                    Text(text = stringResource(com.example.damandroid.R.string.weekly_goal), fontSize = 12.sp, color = palette.mutedText)
                     Text(
                         text = "${stats.workouts}/$goal",
                         fontSize = 12.sp,
@@ -560,7 +612,11 @@ private fun StatItem(value: String, label: String, color: Color) {
 }
 
 @Composable
-private fun WeatherCard(palette: CoachPalette) {
+private fun WeatherCard(
+    weather: com.example.damandroid.api.WeatherResponse?,
+    isLoading: Boolean,
+    palette: CoachPalette
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -582,22 +638,67 @@ private fun WeatherCard(palette: CoachPalette) {
                 color = palette.weatherIconBackground
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Text(text = "☀️", fontSize = 24.sp)
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = palette.accentBlue,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = weather?.getIconEmoji() ?: "☀️",
+                            fontSize = 24.sp
+                        )
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Perfect weather today!",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = palette.primaryText
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "72°F, sunny — ideal for outdoor training",
-                    fontSize = 12.sp,
-                    color = palette.secondaryText
-                )
+                if (isLoading) {
+                    Text(
+                        text = "Chargement de la météo...",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.primaryText
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Récupération de votre localisation...",
+                        fontSize = 12.sp,
+                        color = palette.secondaryText
+                    )
+                } else if (weather != null) {
+                    val title = if (weather.isGoodForOutdoorTraining()) {
+                        "Météo parfaite pour l'entraînement !"
+                    } else {
+                        "Météo du jour"
+                    }
+                    
+                    Text(
+                        text = title,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.primaryText
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${weather.getTemperature()}, ${weather.getDescription()}${if (weather.name.isNotEmpty()) " — ${weather.name}" else ""}",
+                        fontSize = 12.sp,
+                        color = palette.secondaryText
+                    )
+                } else {
+                    Text(
+                        text = "Météo non disponible",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.primaryText
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Activez la localisation pour voir la météo",
+                        fontSize = 12.sp,
+                        color = palette.secondaryText
+                    )
+                }
             }
         }
     }
@@ -656,7 +757,7 @@ private fun ChallengeCard(challenge: Challenge, palette: CoachPalette) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Progress", fontSize = 12.sp, color = palette.secondaryText)
+                Text(text = stringResource(com.example.damandroid.R.string.progress), fontSize = 12.sp, color = palette.secondaryText)
                 Text(
                     text = "${challenge.progress}/${challenge.total}",
                     fontSize = 12.sp,
@@ -676,7 +777,7 @@ private fun ChallengeCard(challenge: Challenge, palette: CoachPalette) {
             )
 
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Reward: ${challenge.reward}", fontSize = 11.sp, color = palette.mutedText)
+            Text(text = stringResource(com.example.damandroid.R.string.reward, challenge.reward), fontSize = 11.sp, color = palette.mutedText)
         }
     }
 }
@@ -743,17 +844,17 @@ private fun QuickActionsRow(
     ) {
         QuickActionButton(
             icon = Icons.Default.EmojiEvents,
-            text = "Start Challenge",
+            text = stringResource(com.example.damandroid.R.string.start_challenge),
             enabled = onStartChallenge != null,
-            gradient = Brush.linearGradient(listOf(palette.accentPurple, palette.accentPink)),
+            gradient = Brush.linearGradient(listOf(palette.accentGreen, Color(0xFF10B981))),
             onClick = { onStartChallenge?.invoke() },
             modifier = Modifier.weight(1f)
         )
         QuickActionButton(
             icon = Icons.Default.Group,
-            text = "Find Partner",
+            text = stringResource(com.example.damandroid.R.string.find_partner),
             enabled = onFindPartner != null,
-            gradient = Brush.linearGradient(listOf(palette.accentTeal, palette.accentGreen)),
+            gradient = Brush.linearGradient(listOf(palette.accentGreen, Color(0xFF10B981))),
             onClick = { onFindPartner?.invoke() },
             modifier = Modifier.weight(1f)
         )
@@ -777,10 +878,10 @@ private fun PersonalizedBanner(palette: CoachPalette) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                Text(text = "Personalized for you", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text(text = stringResource(com.example.damandroid.R.string.personalized_for_you), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(text = "Based on your activity history and preferences", fontSize = 12.sp, color = Color.White.copy(alpha = 0.9f))
+            Text(text = stringResource(com.example.damandroid.R.string.based_on_activity), fontSize = 12.sp, color = Color.White.copy(alpha = 0.9f))
         }
     }
 }
@@ -841,20 +942,21 @@ private fun SuggestionCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
-                onClick = onJoinClick,
-                enabled = enabled,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (enabled) palette.accentTeal else palette.mutedText.copy(alpha = 0.3f)),
-                contentPadding = PaddingValues(horizontal = 12.dp)
+                    .height(36.dp)
+                    .background(
+                        color = if (enabled) palette.accentTeal else Color(0xFF10B981), // Green color for Unavailable button
+                        shape = RoundedCornerShape(18.dp)
+                    )
+                    .clickable(enabled = enabled) { onJoinClick() },
+                contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     Icon(imageVector = Icons.Default.FlashOn, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = if (enabled) "Join Now" else "Unavailable", fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
+                    Text(text = if (enabled) stringResource(com.example.damandroid.R.string.join_now) else stringResource(com.example.damandroid.R.string.unavailable), fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
                 }
             }
         }
@@ -862,7 +964,14 @@ private fun SuggestionCard(
 }
 
 @Composable
-private fun VideoLibraryCard(palette: CoachPalette) {
+private fun VideoLibraryCard(
+    palette: CoachPalette,
+    videos: List<com.example.damandroid.data.service.YouTubeVideo>,
+    isLoading: Boolean,
+    onVideoClick: (String) -> Unit
+) {
+    var showAllVideos by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -871,22 +980,130 @@ private fun VideoLibraryCard(palette: CoachPalette) {
         border = BorderStroke(1.dp, palette.cardBorder),
         shape = RoundedCornerShape(20.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(imageVector = Icons.Default.PlayCircle, contentDescription = null, tint = palette.accentOrange, modifier = Modifier.size(18.dp))
-                Text(text = "Workout Video Library", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
+                Text(text = stringResource(com.example.damandroid.R.string.workout_video_library), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
             }
-            Text(text = "Watch expert-led tutorials and form guides", fontSize = 12.sp, color = palette.secondaryText)
-            OutlinedButton(
-                onClick = { /* TODO: navigate to videos */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(36.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.primaryText),
-                border = BorderStroke(1.dp, palette.cardBorder)
+            Text(text = stringResource(com.example.damandroid.R.string.watch_tutorials), fontSize = 12.sp, color = palette.secondaryText)
+            
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = palette.accentPurple
+                    )
+                }
+            } else if (videos.isEmpty()) {
+                Text(
+                    text = stringResource(com.example.damandroid.R.string.no_videos_available),
+                    fontSize = 12.sp,
+                    color = palette.mutedText,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            } else {
+                // Afficher les vidéos (3 premières ou toutes selon l'état)
+                val videosToShow = if (showAllVideos) videos else videos.take(3)
+                videosToShow.forEach { video ->
+                    VideoItem(
+                        video = video,
+                        palette = palette,
+                        onClick = { onVideoClick(video.id) }
+                    )
+                }
+                
+                if (videos.size > 3) {
+                    OutlinedButton(
+                        onClick = { showAllVideos = !showAllVideos },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(36.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.primaryText),
+                        border = BorderStroke(1.dp, palette.cardBorder)
+                    ) {
+                        Text(
+                            text = if (showAllVideos) {
+                                "Voir moins"
+                            } else {
+                                "Voir plus de vidéos (${videos.size - 3})"
+                            },
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoItem(
+    video: com.example.damandroid.data.service.YouTubeVideo,
+    palette: CoachPalette,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = palette.cardSurface),
+        border = BorderStroke(1.dp, palette.cardBorder),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Thumbnail
+            if (video.thumbnailUrl.isNotEmpty()) {
+                AsyncImage(
+                    model = video.thumbnailUrl,
+                    contentDescription = video.title,
+                    modifier = Modifier
+                        .size(80.dp, 60.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(80.dp, 60.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(palette.glassSurface),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayCircle,
+                        contentDescription = null,
+                        tint = palette.accentOrange,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+            
+            // Video info
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(text = "Browse Videos", fontSize = 13.sp)
+                Text(
+                    text = video.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.primaryText,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = video.channelTitle,
+                    fontSize = 11.sp,
+                    color = palette.mutedText,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
         }
     }

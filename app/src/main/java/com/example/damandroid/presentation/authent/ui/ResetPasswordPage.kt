@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.damandroid.api.AuthRepository
+import com.example.damandroid.util.stringResource
 import kotlinx.coroutines.launch
 
 @Composable
@@ -90,7 +91,7 @@ fun ResetPasswordPage(
 
                 // Headline
                 Text(
-                    text = "Reset Password",
+                    text = stringResource(com.example.damandroid.R.string.reset_password),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
@@ -102,7 +103,7 @@ fun ResetPasswordPage(
 
                 // Subtitle
                 Text(
-                    text = "Enter your email address and we'll send you a link to reset your password",
+                    text = stringResource(com.example.damandroid.R.string.reset_password_description),
                     fontSize = 15.sp,
                     color = Color(0xFF9CA3AF),
                     lineHeight = 22.sp, // 1.5 line height
@@ -128,7 +129,7 @@ fun ResetPasswordPage(
                     ) {
                         // Email Address Label
                         Text(
-                            text = "Email Address",
+                            text = stringResource(com.example.damandroid.R.string.email_address),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.Black,
@@ -193,7 +194,7 @@ fun ResetPasswordPage(
                         Button(
                             onClick = {
                                 if (email.isBlank()) {
-                                    errorMessage = "Please enter your email address"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.enter_email_address)
                                     return@Button
                                 }
                                 isLoading = true
@@ -232,7 +233,7 @@ fun ResetPasswordPage(
                                 )
                             } else {
                                 Text(
-                                    "Send Reset Link",
+                                    stringResource(com.example.damandroid.R.string.send_reset_link),
                                     color = Color.Black,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -251,13 +252,13 @@ fun ResetPasswordPage(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Remember your password? ",
+                        text = stringResource(com.example.damandroid.R.string.remember_password),
                         color = Color(0xFF9CA3AF),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal
                     )
                     Text(
-                        text = "Back to Sign In",
+                        text = stringResource(com.example.damandroid.R.string.back_to_sign_in),
                         color = Color.Black,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -295,7 +296,7 @@ fun ResetPasswordPage(
                 Spacer(modifier = Modifier.height(40.dp))
 
                 Text(
-                    text = "Check Your Email",
+                    text = stringResource(com.example.damandroid.R.string.check_your_email),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
@@ -306,7 +307,7 @@ fun ResetPasswordPage(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "We've sent a password reset link to",
+                    text = stringResource(com.example.damandroid.R.string.password_reset_sent),
                     fontSize = 15.sp,
                     color = Color(0xFF9CA3AF),
                     lineHeight = 22.sp,
@@ -342,7 +343,7 @@ fun ResetPasswordPage(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Click the link in the email to reset your password. If you don't see the email, check your spam folder.",
+                            text = stringResource(com.example.damandroid.R.string.click_link_reset),
                             color = Color(0xFF6B7280),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
@@ -368,7 +369,7 @@ fun ResetPasswordPage(
                             )
                         ) {
                             Text(
-                                "Back to Sign In",
+                                stringResource(com.example.damandroid.R.string.back_to_sign_in),
                                 color = Color.Black,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -380,7 +381,7 @@ fun ResetPasswordPage(
 
                         // Resend Link
                         Text(
-                            text = "Didn't receive the email? Send again",
+                            text = stringResource(com.example.damandroid.R.string.didnt_receive_email),
                             color = Color(0xFF8B5CF6),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,

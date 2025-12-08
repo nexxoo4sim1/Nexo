@@ -5,11 +5,14 @@ data class CreateActivityForm(
     val title: String = "",
     val description: String = "",
     val location: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val date: String = "",
     val time: String = "",
     val participants: Int = 5,
     val level: SkillLevel? = null,
-    val visibility: ActivityVisibility = ActivityVisibility.PUBLIC
+    val visibility: ActivityVisibility = ActivityVisibility.PUBLIC,
+    val price: Double? = null
 )
 
 enum class SkillLevel {

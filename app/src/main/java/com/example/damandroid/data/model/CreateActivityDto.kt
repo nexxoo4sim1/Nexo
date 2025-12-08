@@ -18,7 +18,8 @@ data class CreateActivityRequestDto(
     val time: String,
     val participants: Int,
     val level: String,
-    val visibility: String
+    val visibility: String,
+    val price: Double? = null
 )
 
 /**
@@ -36,7 +37,8 @@ fun CreateActivityRequestDto.toApiRequest(): CreateActivityRequest {
         time = time,
         participants = participants,
         level = level,
-        visibility = visibility
+        visibility = visibility,
+        price = price
     )
 }
 

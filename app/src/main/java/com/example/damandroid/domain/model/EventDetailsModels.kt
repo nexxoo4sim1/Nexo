@@ -9,6 +9,10 @@ data class EventDetails(
     val time: String,
     val price: String,
     val host: EventHost,
+    val hostId: String? = null, // ID du créateur/coach
+    val sportType: String? = null, // Type de sport
+    val participants: Int? = null, // Nombre maximum de participants
+    val level: String? = null, // Niveau (Beginner, Intermediate, Advanced)
     val highlights: List<String>,
     val agenda: List<EventAgendaItem>,
     val attendees: List<EventAttendee>,
@@ -19,7 +23,8 @@ data class EventHost(
     val name: String,
     val avatarUrl: String,
     val rating: Double,
-    val reviewsCount: Int
+    val reviewsCount: Int,
+    val isCoachVerified: Boolean = false
 )
 
 data class EventAgendaItem(

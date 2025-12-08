@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.example.damandroid.domain.model.NotificationItem
 import com.example.damandroid.presentation.notifications.model.NotificationsUiState
 import com.example.damandroid.presentation.notifications.viewmodel.NotificationsViewModel
@@ -21,6 +22,7 @@ fun NotificationsRoute(
     viewModel: NotificationsViewModel,
     onBack: (() -> Unit)? = null,
     onStartChat: ((String, String) -> Unit)? = null, // userId, userName
+    onReviewRequest: ((String, String) -> Unit)? = null, // activityId, activityTitle
     isVisible: Boolean = true, // Indique si l'écran est visible (onglet actif)
     modifier: Modifier = Modifier
 ) {
@@ -52,6 +54,7 @@ fun NotificationsRoute(
             }
         },
         onStartChat = onStartChat,
+        onReviewRequest = onReviewRequest,
         modifier = modifier
     )
 }
@@ -65,6 +68,7 @@ fun NotificationsScreen(
     onMarkAllRead: () -> Unit,
     onLikeBack: ((String) -> Unit)? = null,
     onStartChat: ((String, String) -> Unit)? = null,
+    onReviewRequest: ((String, String) -> Unit)? = null, // activityId, activityTitle
     modifier: Modifier = Modifier
 ) {
     when {
@@ -78,10 +82,11 @@ fun NotificationsScreen(
             onMarkAllRead = onMarkAllRead,
             onLikeBack = onLikeBack,
             onStartChat = onStartChat,
+            onReviewRequest = onReviewRequest,
             modifier = modifier
         )
         else -> ErrorState(
-            message = "No notifications available",
+            message = stringResource(com.example.damandroid.R.string.no_notifications_available),
             onRetry = onRefresh,
             modifier = modifier
         )

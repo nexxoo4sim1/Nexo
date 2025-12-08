@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nexo Sports</string>
+    
+    <!-- Language Selection -->
+    <string name="language_settings">Language Settings</string>
+    <string name="select_language">Select Language</string>
+    <string name="language_french">French</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">Arabic</string>
+    <string name="language_changed">Language changed successfully</string>
+    <string name="restart_required">Please restart the application to apply changes</string>
+    
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="loading">Loading…</string>
+    <string name="error">Error</string>
+    <string name="success">Success</string>
+    
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="account_settings">Account Settings</string>
+    <string name="privacy_settings">Privacy Settings</string>
+    <string name="notification_settings">Notification Settings</string>
+    <string name="app_info">App Information</string>
+    
+    <!-- Authentication -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="sign_in_continue">Sign in to continue your fitness journey</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="remember_me">Remember me</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="continue_with_facebook">Continue with Facebook</string>
+    <string name="dont_have_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="or">or</string>
+    
+    <!-- Navigation -->
+    <string name="home">Home</string>
+    <string name="sessions">Sessions</string>
+    <string name="chat">Chat</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="profile">Profile</string>
+    <string name="ai_coach">AI Coach</string>
+    
+    <!-- Settings Sections -->
+    <string name="premium">Premium</string>
+    <string name="premium_subscription">Premium Subscription</string>
+    <string name="upgrade_your_plan">Upgrade your plan</string>
+    <string name="appearance">Appearance</string>
+    <string name="night_mode">Night Mode</string>
+    <string name="language">Language</string>
+    <string name="account">Account</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="change_password">Change Password</string>
+    <string name="get_verified">Get verified</string>
+    <string name="unlock_verified_badge">Unlock the verified badge to build trust with other athletes</string>
+    <string name="apply_now">Apply now</string>
+    
+    <!-- Home Feed -->
+    <string name="search_activities">Search activities…</string>
+    <string name="filter">Filter</string>
+    <string name="ai_matchmaker">AI Matchmaker</string>
+    <string name="quick_match">Quick Match</string>
+    <string name="explore_more">Explore More</string>
+    <string name="browse_sports_discover">Browse sports &amp; discover new people</string>
+    <string name="individual">Individual</string>
+    <string name="coach">Coach</string>
+    <string name="mine">Mine</string>
+    <string name="chat_now">Chat Now</string>
+    <string name="join">Join</string>
+    <string name="spots_remaining">spots remaining</string>
+    
+    <!-- Profile -->
+    <string name="no_description">No description</string>
+    <string name="rating">Rating</string>
+    <string name="hosted">Hosted</string>
+    <string name="joined">Joined</string>
+    <string name="coach_dashboard">Coach Dashboard</string>
+    <string name="manage_events_track">Manage events &amp; track earnings</string>
+    <string name="achievements">Achievements</string>
+    <string name="view_badges_rewards">View badges &amp; rewards</string>
+    <string name="medals">Medals</string>
+    <string name="activities">Activities</string>
+    <string name="about">About</string>
+    <string name="interests">Interests</string>
+    
+    <!-- Facebook App ID -->
+    <string name="facebook_app_id">1890262184922204</string>
+    <string name="facebook_client_token">e9775fbaefb3dd9d97907864d6c63045</string>
+    
+    <!-- Stripe Publishable Key -->
+    <string name="stripe_publishable_key">pk_test_51SYaif56MHhsen2TYcMDg9VElyxzT8UsB8kWKaPrgxKwprD0tJIFe05w8GAVwNjOVD1cQBA0jfuqKPBEtylYqTBn00EdT2Q2ta</string>
+</resources>
+

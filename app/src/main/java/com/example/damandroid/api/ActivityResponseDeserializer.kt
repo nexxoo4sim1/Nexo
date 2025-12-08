@@ -54,6 +54,21 @@ class ActivityResponseDeserializer : JsonDeserializer<ActivityResponse> {
             else -> null
         }
         
+        // Extraire le prix (optionnel)
+        val priceElement = jsonObject.get("price")
+        val price: Double? = when {
+            priceElement == null -> null
+            priceElement.isJsonNull -> null
+            priceElement.isJsonPrimitive -> {
+                try {
+                    priceElement.asDouble
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            else -> null
+        }
+        
         return ActivityResponse(
             _id = jsonObject.get("_id")?.asString ?: jsonObject.get("id")?.asString ?: "",
             id = jsonObject.get("id")?.asString,
@@ -70,6 +85,7 @@ class ActivityResponseDeserializer : JsonDeserializer<ActivityResponse> {
             participantIds = participantIds,
             level = jsonObject.get("level")?.asString ?: "",
             visibility = jsonObject.get("visibility")?.asString ?: "",
+            price = price, // Prix de la session (pour les sessions de coach)
             createdAt = jsonObject.get("createdAt")?.asString,
             updatedAt = jsonObject.get("updatedAt")?.asString
         )

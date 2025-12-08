@@ -97,20 +97,21 @@ private fun formatDateForApi(dateString: String): String {
 }
 
 fun CreateActivityForm.toDto(
-    latitude: Double? = null,
-    longitude: Double? = null
+    latitudeOverride: Double? = null,
+    longitudeOverride: Double? = null
 ): CreateActivityRequestDto = CreateActivityRequestDto(
     sportType = sportType?.name ?: "", // L'API attend le nom du sport (Football, Basketball, etc.)
     title = title,
     description = description.takeIf { it.isNotBlank() }, // Optionnel si vide
     location = location,
-    latitude = latitude,
-    longitude = longitude,
+    latitude = latitudeOverride ?: latitude, // Utiliser l'override si fourni, sinon celui du form
+    longitude = longitudeOverride ?: longitude, // Utiliser l'override si fourni, sinon celui du form
     date = formatDateForApi(date), // Format: "YYYY-MM-DD"
     time = formatDateTimeForApi(date, time), // Format ISO 8601 complet: "YYYY-MM-DDTHH:mm:ssZ"
     participants = participants,
     level = (level ?: SkillLevel.BEGINNER).name.lowercase().replaceFirstChar { it.uppercase() }, // "Beginner", "Intermediate", "Advanced"
-    visibility = visibility.name.lowercase() // "public" ou "friends"
+    visibility = visibility.name.lowercase(), // "public" ou "friends"
+    price = price
 )
 
 fun CreateActivityResponseDto.toDomain(): CreateActivityResult = CreateActivityResult(

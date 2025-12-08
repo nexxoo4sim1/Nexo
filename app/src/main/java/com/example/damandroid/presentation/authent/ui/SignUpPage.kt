@@ -42,6 +42,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.ArrowDropUp
+import com.example.damandroid.util.stringResource
 
 @Composable
 fun SignUpPage(
@@ -121,7 +122,7 @@ fun SignUpPage(
 
             // Headline
             Text(
-                text = "Join NEXO",
+                text = stringResource(com.example.damandroid.R.string.create_account),
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
@@ -133,7 +134,7 @@ fun SignUpPage(
 
             // Subtitle
             Text(
-                text = "Create your account and start connecting",
+                text = stringResource(com.example.damandroid.R.string.join_our_community),
                 fontSize = 15.sp,
                 color = Color(0xFFA0A0A0),
                 textAlign = TextAlign.Center,
@@ -159,7 +160,7 @@ fun SignUpPage(
                             modifier = Modifier.padding(bottom = 20.dp)
                         ) {
                             Text(
-                                text = "Full Name",
+                                text = stringResource(com.example.damandroid.R.string.name),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -208,7 +209,7 @@ fun SignUpPage(
                             modifier = Modifier.padding(bottom = 20.dp)
                         ) {
                             Text(
-                                text = "Email",
+                                text = stringResource(com.example.damandroid.R.string.email),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -259,7 +260,7 @@ fun SignUpPage(
                                 .fillMaxWidth()
                         ) {
                             Text(
-                                text = "Location (State/Province)",
+                                text = stringResource(com.example.damandroid.R.string.location_state_province),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -290,7 +291,7 @@ fun SignUpPage(
                                     },
                                     placeholder = {
                                         Text(
-                                            "Enter your (State/Province)",
+                                            stringResource(com.example.damandroid.R.string.enter_location),
                                             color = Color(0xFFC0C0C0),
                                             fontSize = 15.sp
                                         )
@@ -388,7 +389,7 @@ fun SignUpPage(
                             modifier = Modifier.padding(bottom = 20.dp)
                         ) {
                             Text(
-                                text = "Password",
+                                text = stringResource(com.example.damandroid.R.string.password),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -399,7 +400,7 @@ fun SignUpPage(
                                 onValueChange = { password = it },
                                 placeholder = {
                                     Text(
-                                        "Create a password",
+                                        stringResource(com.example.damandroid.R.string.create_password),
                                         color = Color(0xFFC0C0C0),
                                         fontSize = 15.sp
                                     )
@@ -448,7 +449,7 @@ fun SignUpPage(
                             modifier = Modifier.padding(bottom = 20.dp)
                         ) {
                             Text(
-                                text = "Confirm Password",
+                                text = stringResource(com.example.damandroid.R.string.confirm_password),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -459,7 +460,7 @@ fun SignUpPage(
                                 onValueChange = { confirmPassword = it },
                                 placeholder = {
                                     Text(
-                                        "Confirm your password",
+                                        stringResource(com.example.damandroid.R.string.confirm_your_password),
                                         color = Color(0xFFC0C0C0),
                                         fontSize = 15.sp
                                     )
@@ -520,7 +521,7 @@ fun SignUpPage(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = "I agree to the Terms of Service and Privacy Policy",
+                                text = stringResource(com.example.damandroid.R.string.accept_terms),
                                 color = Color(0xFF9CA3AF),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal,
@@ -544,19 +545,19 @@ fun SignUpPage(
                         Button(
                             onClick = {
                                 if (name.isBlank() || email.isBlank() || location.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
-                                    errorMessage = "Please fill in all fields"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.fill_all_fields)
                                     return@Button
                                 }
                                 if (password != confirmPassword) {
-                                    errorMessage = "Passwords do not match"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.passwords_not_match)
                                     return@Button
                                 }
                                 if (password.length < 6) {
-                                    errorMessage = "Password must be at least 6 characters long"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.password_too_short)
                                     return@Button
                                 }
                                 if (!acceptTerms) {
-                                    errorMessage = "Please accept the terms and conditions"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.accept_terms_error)
                                     return@Button
                                 }
                                 isLoading = true
@@ -604,7 +605,7 @@ fun SignUpPage(
                                 )
                             } else {
                                 Text(
-                                    "Create Account",
+                                    stringResource(com.example.damandroid.R.string.create_account),
                                     color = Color(0xFF4B5563),
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -617,7 +618,7 @@ fun SignUpPage(
 
                         // Alternative Sign Up Text
                         Text(
-                            text = "or sign up with",
+                            text = stringResource(com.example.damandroid.R.string.or_sign_up_with),
                             fontSize = 14.sp,
                             color = Color(0xFFB0B0B0),
                             textAlign = TextAlign.Center,
@@ -628,7 +629,7 @@ fun SignUpPage(
 
                         // Social Sign Up Buttons
                         SocialButton(
-                            text = "Continue with Google",
+                            text = stringResource(com.example.damandroid.R.string.continue_with_google),
                             iconResId = R.drawable.google,
                             onClick = {
                                 onGoogleSignInRequest { account ->
@@ -674,7 +675,7 @@ fun SignUpPage(
                         )
 
                         SocialButton(
-                            text = "Continue with Facebook",
+                            text = stringResource(com.example.damandroid.R.string.continue_with_facebook),
                             iconResId = R.drawable.fb,
                             onClick = {
                                 coroutineScope.launch {
@@ -735,12 +736,12 @@ fun SignUpPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Already have an account? ",
+                    text = stringResource(com.example.damandroid.R.string.already_have_account),
                     color = Color(0xFF9CA3AF),
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "Sign In",
+                    text = stringResource(com.example.damandroid.R.string.sign_in_link),
                     color = Color.Black,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,

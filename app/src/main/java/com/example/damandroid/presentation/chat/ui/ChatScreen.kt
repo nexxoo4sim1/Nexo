@@ -31,6 +31,7 @@ import com.example.damandroid.presentation.chat.viewmodel.ChatViewModel
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 import kotlinx.coroutines.launch
 
 @Composable
@@ -338,7 +339,7 @@ private fun ChatHeader(
                         if (!isGroup) {
                             onViewProfile?.let {
                                 DropdownMenuItem(
-                                    text = { Text("Détails du profil", color = palette.headerText) },
+                                    text = { Text(stringResource(com.example.damandroid.R.string.profile_details), color = palette.headerText) },
                                     onClick = {
                                         expanded = false
                                         it()
@@ -350,7 +351,7 @@ private fun ChatHeader(
                         if (isGroup) {
                             onViewParticipants?.let {
                                 DropdownMenuItem(
-                                    text = { Text("Voir les participants", color = palette.headerText) },
+                                    text = { Text(stringResource(com.example.damandroid.R.string.view_participants), color = palette.headerText) },
                                     onClick = {
                                         expanded = false
                                         it()
@@ -359,7 +360,7 @@ private fun ChatHeader(
                             }
                             onLeaveGroup?.let {
                                 DropdownMenuItem(
-                                    text = { Text("Quitter le groupe", color = Color.Red) },
+                                    text = { Text(stringResource(com.example.damandroid.R.string.leave_group), color = Color.Red) },
                                     onClick = {
                                         expanded = false
                                         it()
@@ -539,7 +540,7 @@ private fun MessageInput(
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Type a message...", color = palette.inputPlaceholder) },
+                placeholder = { Text(stringResource(com.example.damandroid.R.string.type_message), color = palette.inputPlaceholder) },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = palette.inputText,
                     unfocusedTextColor = palette.inputText,

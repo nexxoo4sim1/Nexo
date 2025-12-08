@@ -76,6 +76,22 @@ class ProfileRepositoryImpl(
         return updatedProfile
     }
 
+    override suspend fun updateCoachVerificationStatus(
+        userId: String,
+        isCoachVerified: Boolean,
+        coachName: String,
+        confidenceScore: Double,
+        verificationReasons: List<String>
+    ) {
+        remoteDataSource.updateCoachVerificationStatus(
+            userId = userId,
+            isCoachVerified = isCoachVerified,
+            coachName = coachName,
+            confidenceScore = confidenceScore,
+            verificationReasons = verificationReasons
+        )
+    }
+    
     override suspend fun changePassword(userId: String, currentPassword: String, newPassword: String): PasswordChangeResult {
         val request = ChangePasswordRequestDto(
             currentPassword = currentPassword,

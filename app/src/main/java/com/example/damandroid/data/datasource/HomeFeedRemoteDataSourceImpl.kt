@@ -43,8 +43,49 @@ class HomeFeedRemoteDataSourceImpl : HomeFeedRemoteDataSource {
                 android.util.Log.d("HomeFeedRemoteDataSource", "Could not fetch friends activities: ${e.message}")
             }
             
+            // Filtrer les activités terminées (isCompleted = true) et les activités passées
+            val now = java.time.Instant.now()
+            val userZoneId = java.time.ZoneId.systemDefault() // Timezone de l'utilisateur
+            val nowLocal = now.atZone(userZoneId)
+            
+            val activeActivities = allActivities.filter { activity ->
+                // Vérifier si l'activité n'est pas marquée comme terminée
+                if (activity.isCompleted == true) {
+                    android.util.Log.d("HomeFeedRemoteDataSource", "Activity ${activity.getActivityId()} is completed, filtering out")
+                    return@filter false
+                }
+                
+                // ✅ Vérifier si l'activité est passée en timezone LOCAL (pas UTC)
+                try {
+                    val activityDateTime = if (activity.time.isNotEmpty()) {
+                        java.time.Instant.parse(activity.time)
+                    } else if (activity.date.isNotEmpty()) {
+                        java.time.Instant.parse(activity.date)
+                    } else {
+                        null
+                    }
+                    
+                    if (activityDateTime != null) {
+                        // ✅ Convertir en timezone local pour la comparaison
+                        val activityLocal = activityDateTime.atZone(userZoneId)
+                        
+                        // ✅ Comparer en timezone local (pas UTC)
+                        if (activityLocal.isBefore(nowLocal)) {
+                            android.util.Log.d("HomeFeedRemoteDataSource", 
+                                "Activity ${activity.getActivityId()} is past (local: ${activityLocal.toLocalTime()}, now: ${nowLocal.toLocalTime()}), filtering out")
+                            return@filter false
+                        }
+                    }
+                } catch (e: Exception) {
+                    // Si erreur de parsing, garder l'activité (ne pas filtrer)
+                    android.util.Log.w("HomeFeedRemoteDataSource", "Error parsing activity date/time: date=${activity.date}, time=${activity.time}", e)
+                }
+                
+                true
+            }
+            
             // Convertir en DTOs
-            val activities = allActivities.map { it.toHomeActivityDto() }
+            val activities = activeActivities.map { it.toHomeActivityDto() }
             
             // Récupérer les catégories de sport
             val sportCategories = getSportCategories()
@@ -69,8 +110,50 @@ class HomeFeedRemoteDataSourceImpl : HomeFeedRemoteDataSource {
             
             if (response.isSuccessful) {
                 val activityResponses = response.body() ?: emptyList()
+                // Filtrer les activités terminées (isCompleted = true) et les activités passées
+                val now = java.time.Instant.now()
+                val userZoneId = java.time.ZoneId.systemDefault() // Timezone de l'utilisateur
+                val nowLocal = now.atZone(userZoneId)
+                
+                val activeActivities = activityResponses.filter { activity ->
+                    // Vérifier si l'activité n'est pas marquée comme terminée
+                    if (activity.isCompleted == true) {
+                        android.util.Log.d("HomeFeedRemoteDataSource", "Activity ${activity.getActivityId()} is completed, filtering out")
+                        return@filter false
+                    }
+                    
+                    // ✅ Vérifier si l'activité est passée en timezone LOCAL (pas UTC)
+                    try {
+                        val activityDateTime = if (activity.time.isNotEmpty()) {
+                            java.time.Instant.parse(activity.time)
+                        } else if (activity.date.isNotEmpty()) {
+                            java.time.Instant.parse(activity.date)
+                        } else {
+                            null
+                        }
+                        
+                        if (activityDateTime != null) {
+                            // ✅ Convertir en timezone local pour la comparaison
+                            val activityLocal = activityDateTime.atZone(userZoneId)
+                            
+                            // ✅ Comparer en timezone local (pas UTC)
+                            if (activityLocal.isBefore(nowLocal)) {
+                                android.util.Log.d("HomeFeedRemoteDataSource", 
+                                    "Activity ${activity.getActivityId()} is past (local: ${activityLocal.toLocalTime()}, now: ${nowLocal.toLocalTime()}), filtering out")
+                                // Note: Le backend marque automatiquement les activités passées comme complétées via le cron job
+                                // On filtre simplement ici pour ne pas les afficher
+                                return@filter false
+                            }
+                        }
+                    } catch (e: Exception) {
+                        // Si erreur de parsing, garder l'activité (ne pas filtrer)
+                        android.util.Log.w("HomeFeedRemoteDataSource", "Error parsing activity date/time: date=${activity.date}, time=${activity.time}", e)
+                    }
+                    
+                    true
+                }
                 // Utiliser participantIds directement depuis la réponse (pas besoin d'appels API supplémentaires)
-                val activities = activityResponses.map { it.toHomeActivityDto() }
+                val activities = activeActivities.map { it.toHomeActivityDto() }
                 
                 // Récupérer les catégories de sport (pour l'instant, on utilise des valeurs hardcodées)
                 val sportCategories = getSportCategories()

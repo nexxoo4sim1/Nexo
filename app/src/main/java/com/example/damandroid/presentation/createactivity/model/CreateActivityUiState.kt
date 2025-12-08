@@ -19,6 +19,7 @@ data class CreateActivityUiState(
     val level: SkillLevel? = null,
     val visibility: ActivityVisibility = ActivityVisibility.PUBLIC,
     val error: String? = null,
+    val isLimitReached: Boolean = false,
     val success: CreateActivityResult? = null
 ) {
     fun toForm(): CreateActivityForm = CreateActivityForm(
@@ -26,11 +27,14 @@ data class CreateActivityUiState(
         title = title,
         description = description,
         location = location,
+        latitude = null, // CreateActivity n'utilise pas encore les coordonnées
+        longitude = null, // CreateActivity n'utilise pas encore les coordonnées
         date = date,
         time = time,
         participants = participants,
         level = level,
-        visibility = visibility
+        visibility = visibility,
+        price = null // CreateActivity n'a pas de prix
     )
 }
 

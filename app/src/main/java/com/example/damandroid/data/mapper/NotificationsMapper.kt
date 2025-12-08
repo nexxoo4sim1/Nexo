@@ -98,6 +98,17 @@ private fun NotificationDto.toDomain(): NotificationItem {
             matchId = metadata["matchId"]
         )
 
+        "activity_review_request" -> NotificationItem.ActivityReviewRequest(
+            id = id,
+            title = title,
+            message = message,
+            timestamp = timestamp,
+            isRead = isRead,
+            activityId = metadata["activityId"].orEmpty(),
+            activityName = metadata["activityName"].orEmpty(),
+            activityTitle = metadata["activityTitle"] ?: metadata["activityName"].orEmpty()
+        )
+
         else -> NotificationItem.SystemMessage(
             id = id,
             title = title,

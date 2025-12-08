@@ -11,7 +11,7 @@ data class HomeActivity(
     val sportType: String,
     val sportIcon: String,
     val hostName: String,
-    val hostAvatar: String,
+    val hostAvatar: String? = null, // Avatar du créateur (peut être null)
     val hostId: String? = null, // ID du créateur de l'activité
     val date: String,
     val time: String,
@@ -20,7 +20,8 @@ data class HomeActivity(
     val spotsTotal: Int,
     val spotsTaken: Int,
     val level: String,
-    val isSaved: Boolean
+    val isSaved: Boolean,
+    val price: Double? = null  // Prix de la session (pour les sessions de coach)
 )
 
 data class SportCategory(

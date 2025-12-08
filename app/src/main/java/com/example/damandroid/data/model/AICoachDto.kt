@@ -5,7 +5,8 @@ data class WeeklyStatsDto(
     val goal: Int,
     val calories: Int,
     val minutes: Int,
-    val streak: Int
+    val streak: Int,
+    val sportPreferences: List<String>? = null // ✅ NOUVEAU : Préférences sportives de l'utilisateur
 )
 
 data class SuggestionDto(

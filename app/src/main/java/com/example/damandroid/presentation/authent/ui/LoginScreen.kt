@@ -47,7 +47,10 @@ import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.ThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
 import com.example.damandroid.ui.theme.rememberAuthScreenPalette
+import com.example.damandroid.util.stringResource
 import kotlinx.coroutines.launch
+import com.example.damandroid.data.local.FaceRecognitionStore
+import androidx.compose.material.icons.filled.Face
 
 @Composable
 fun LoginScreen(
@@ -58,6 +61,7 @@ fun LoginScreen(
     onGoogleSignInRequest: ((GoogleSignInAccount?) -> Unit) -> Unit = {},
     googleSignInHelper: com.example.damandroid.auth.GoogleSignInHelper? = null,
     facebookSignInHelper: com.example.damandroid.auth.FacebookSignInHelper? = null,
+    onFaceRecognitionClick: (() -> Unit)? = null,
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -76,6 +80,8 @@ fun LoginScreen(
     val themeController = LocalThemeController.current
     val appTheme = rememberAppThemeColors(themeController.isDarkMode)
     val palette = rememberAuthScreenPalette(appTheme)
+    val faceRecognitionStore = remember { FaceRecognitionStore(context) }
+    val isFaceRecognitionEnabled = remember { faceRecognitionStore.isFaceRecognitionEnabled() && faceRecognitionStore.isFaceRegistered() }
 
     LaunchedEffect(Unit) {
         if (rememberMe) {
@@ -126,7 +132,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Welcome Back",
+                    text = stringResource(com.example.damandroid.R.string.welcome_back),
                     color = Color.Black,
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold
@@ -135,7 +141,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Sign in to continue your fitness journey",
+                    text = stringResource(com.example.damandroid.R.string.sign_in_continue),
                     color = Color(0xFF6B7280),
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
@@ -162,7 +168,7 @@ fun LoginScreen(
                             modifier = Modifier.padding(bottom = 16.dp)
                         ) {
                             Text(
-                                text = "Email",
+                                text = stringResource(com.example.damandroid.R.string.email),
                                 color = Color(0xFF1F2937),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -210,7 +216,7 @@ fun LoginScreen(
                             modifier = Modifier.padding(bottom = 8.dp)
                         ) {
                             Text(
-                                text = "Password",
+                                text = stringResource(com.example.damandroid.R.string.password),
                                 color = Color(0xFF1F2937),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -287,7 +293,7 @@ fun LoginScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Remember me",
+                                text = stringResource(com.example.damandroid.R.string.remember_me),
                                 color = Color(0xFF1F2937),
                                 fontSize = 14.sp,
                                 modifier = Modifier.clickable { 
@@ -319,7 +325,7 @@ fun LoginScreen(
                                 statusMessage = verificationMessage,
                                 onResend = {
                                     if (email.trim().isBlank()) {
-                                        verificationMessage = "Enter your email first"
+                                        verificationMessage = context.getString(com.example.damandroid.R.string.enter_email_first)
                                         return@VerificationPromptCard
                                     }
                                     verificationMessage = null
@@ -345,7 +351,7 @@ fun LoginScreen(
                         ) {
                             TextButton(onClick = onForgotPasswordClick) {
                                 Text(
-                                    "Forgot password?",
+                                    stringResource(com.example.damandroid.R.string.forgot_password),
                                     color = Color.Black,
                                     fontSize = 14.sp
                                 )
@@ -358,7 +364,7 @@ fun LoginScreen(
                         Button(
                             onClick = {
                                 if (email.isBlank() || password.isBlank()) {
-                                    errorMessage = "Please fill in all fields"
+                                    errorMessage = context.getString(com.example.damandroid.R.string.fill_all_fields)
                                     return@Button
                                 }
                                 isLoading = true
@@ -414,7 +420,7 @@ fun LoginScreen(
                                 )
                             } else {
                                 Text(
-                                    "Sign In",
+                                    stringResource(com.example.damandroid.R.string.sign_in),
                                     color = Color.Black,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
@@ -435,7 +441,7 @@ fun LoginScreen(
                                 modifier = Modifier.padding(horizontal = 12.dp)
                             ) {
                                 Text(
-                                    "or",
+                                    stringResource(com.example.damandroid.R.string.or),
                                     color = Color(0xFF6B7280),
                                     fontSize = 14.sp,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -447,7 +453,7 @@ fun LoginScreen(
 
                         // Social Login Buttons
                         SocialButton(
-                            text = "Continue with Google",
+                            text = stringResource(com.example.damandroid.R.string.continue_with_google),
                             iconResId = R.drawable.google,
                             onClick = {
                                 onGoogleSignInRequest { account ->
@@ -508,7 +514,7 @@ fun LoginScreen(
                         )
 
                         SocialButton(
-                            text = "Continue with Facebook",
+                            text = stringResource(com.example.damandroid.R.string.continue_with_facebook),
                             iconResId = R.drawable.fb,
                             onClick = {
                                 coroutineScope.launch {
@@ -565,8 +571,24 @@ fun LoginScreen(
                                 }
                             },
                             palette = palette,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = if (isFaceRecognitionEnabled && onFaceRecognitionClick != null) 12.dp else 0.dp)
                         )
+
+                        // Face Recognition Login Button
+                        if (isFaceRecognitionEnabled && onFaceRecognitionClick != null) {
+                            SocialButton(
+                                text = stringResource(com.example.damandroid.R.string.connect_with_face),
+                                iconResId = 0, // Pas d'icône pour le moment, on utilisera l'icône Face
+                                onClick = {
+                                    onFaceRecognitionClick()
+                                },
+                                palette = palette,
+                                modifier = Modifier.fillMaxWidth(),
+                                iconVector = Icons.Default.Face
+                            )
+                        }
                     }
                 }
 
@@ -578,12 +600,12 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Don't have an account? ",
+                    text = stringResource(com.example.damandroid.R.string.dont_have_account),
                     color = Color(0xFF6B7280),
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "Sign Up",
+                    text = stringResource(com.example.damandroid.R.string.sign_up),
                     color = Color.Black,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
@@ -600,7 +622,8 @@ private fun SocialButton(
     iconResId: Int,
     onClick: () -> Unit,
     palette: AuthScreenPalette,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    iconVector: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
     Button(
         onClick = onClick,
@@ -619,12 +642,21 @@ private fun SocialButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = iconResId),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                contentScale = ContentScale.Fit
-            )
+            if (iconVector != null) {
+                Icon(
+                    imageVector = iconVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = Color.Black
+                )
+            } else if (iconResId != 0) {
+                Image(
+                    painter = painterResource(id = iconResId),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = text,
@@ -676,13 +708,13 @@ private fun VerificationPromptCard(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Verify your email",
+                        text = stringResource(com.example.damandroid.R.string.verify_your_email),
                         color = palette.primaryText,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "We sent a verification link to $email. Please verify to continue.",
+                        text = stringResource(com.example.damandroid.R.string.verification_email_sent, email),
                         color = palette.secondaryText,
                         fontSize = 13.sp
                     )
@@ -708,7 +740,7 @@ private fun VerificationPromptCard(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("Resend verification email", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(com.example.damandroid.R.string.resend_verification_email), fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }
 

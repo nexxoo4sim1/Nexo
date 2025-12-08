@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nexo Sports</string>
+    
+    <!-- Language Selection -->
+    <string name="language_settings">إعدادات اللغة</string>
+    <string name="select_language">اختر اللغة</string>
+    <string name="language_french">الفرنسية</string>
+    <string name="language_english">الإنجليزية</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_changed">تم تغيير اللغة بنجاح</string>
+    <string name="restart_required">يرجى إعادة تشغيل التطبيق لتطبيق التغييرات</string>
+    <string name="change_language_to">تغيير اللغة إلى %1$s؟</string>
+    
+    <!-- Common -->
+    <string name="ok">موافق</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="back">رجوع</string>
+    <string name="next">التالي</string>
+    <string name="done">تم</string>
+    <string name="loading">جاري التحميل…</string>
+    <string name="error">خطأ</string>
+    <string name="success">نجح</string>
+    
+    <!-- Settings -->
+    <string name="settings">الإعدادات</string>
+    <string name="account_settings">إعدادات الحساب</string>
+    <string name="privacy_settings">إعدادات الخصوصية</string>
+    <string name="notification_settings">إعدادات الإشعارات</string>
+    <string name="app_info">معلومات التطبيق</string>
+    
+    <!-- Authentication -->
+    <string name="welcome_back">مرحباً بعودتك</string>
+    <string name="sign_in_continue">قم بتسجيل الدخول لمتابعة رحلتك الرياضية</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="password">كلمة المرور</string>
+    <string name="remember_me">تذكرني</string>
+    <string name="forgot_password">نسيت كلمة المرور؟</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="continue_with_google">المتابعة مع Google</string>
+    <string name="continue_with_facebook">المتابعة مع Facebook</string>
+    <string name="dont_have_account">ليس لديك حساب؟</string>
+    <string name="sign_up">إنشاء حساب</string>
+    <string name="or">أو</string>
+    
+    <!-- Navigation -->
+    <string name="home">الرئيسية</string>
+    <string name="sessions">الجلسات</string>
+    <string name="chat">الدردشة</string>
+    <string name="dashboard">لوحة التحكم</string>
+    <string name="profile">الملف الشخصي</string>
+    <string name="ai_coach">المدرب الذكي</string>
+    
+    <!-- Settings Sections -->
+    <string name="premium">بريميوم</string>
+    <string name="premium_subscription">اشتراك بريميوم</string>
+    <string name="upgrade_your_plan">قم بترقية خطتك</string>
+    <string name="appearance">المظهر</string>
+    <string name="night_mode">الوضع الليلي</string>
+    <string name="language">اللغة</string>
+    <string name="account">الحساب</string>
+    <string name="edit_profile">تعديل الملف الشخصي</string>
+    <string name="change_password">تغيير كلمة المرور</string>
+    <string name="get_verified">الحصول على التحقق</string>
+    <string name="unlock_verified_badge">افتح شارة التحقق لبناء الثقة مع الرياضيين الآخرين</string>
+    <string name="apply_now">تقدم الآن</string>
+    <string name="view_status">عرض الحالة</string>
+    <string name="youre_verified">تم التحقق منك</string>
+    <string name="youre_verified_description">تم التحقق من ملفك الشخصي. شكرًا لكونك عضوًا موثوقًا!</string>
+    <string name="verified">تم التحقق</string>
+    <string name="verification_declined">تم رفض التحقق</string>
+    <string name="verification_declined_description">لم نتمكن من التحقق من ملفك الشخصي هذه المرة. يمكنك المراجعة والتقديم مرة أخرى.</string>
+    <string name="apply_again">تقدم مرة أخرى</string>
+    
+    <!-- Home Feed -->
+    <string name="search_activities">البحث عن الأنشطة…</string>
+    <string name="filter">تصفية</string>
+    <string name="ai_matchmaker">مطابق الذكي</string>
+    <string name="quick_match">مطابقة سريعة</string>
+    <string name="explore_more">استكشف المزيد</string>
+    <string name="browse_sports_discover">تصفح الرياضات واكتشف أشخاص جدد</string>
+    <string name="individual">فردي</string>
+    <string name="coach">مدرب</string>
+    <string name="mine">خاص بي</string>
+    <string name="near_you">بالقرب منك</string>
+    <string name="white_label_check">✓ العلامة البيضاء</string>
+    <string name="platinum">بلاتيني</string>
+    <string name="gold">ذهبي</string>
+    <string name="chat_now">دردشة الآن</string>
+    <string name="completed">مكتمل</string>
+    <string name="details">التفاصيل</string>
+    <string name="filters">المرشحات</string>
+    <string name="customize_search_preferences">خصص تفضيلات البحث عن الأنشطة</string>
+    <string name="sport_type_filter">نوع الرياضة</string>
+    <string name="distance_miles">المسافة: %1$d ميل</string>
+    <string name="join">انضم</string>
+    <string name="spots_remaining">أماكن متبقية</string>
+    <string name="join_group">انضم إلى المجموعة؟</string>
+    <string name="join_group_message">هل تريد الانضمام إلى مجموعة الدردشة لـ \"%1$s\"؟</string>
+    <string name="yes">نعم</string>
+    <string name="no">لا</string>
+    
+    <!-- Profile -->
+    <string name="no_description">لا يوجد وصف</string>
+    <string name="rating">التقييم</string>
+    <string name="hosted">استضاف</string>
+    <string name="joined">انضم</string>
+    <string name="coach_dashboard">لوحة تحكم المدرب</string>
+    <string name="manage_events_track">إدارة الأحداث وتتبع الأرباح</string>
+    <string name="view_badges_rewards">عرض الشارات والمكافآت</string>
+    <string name="medals">الميداليات</string>
+    <string name="activities">الأنشطة</string>
+    <string name="about">حول</string>
+    <string name="recent_activities">الأنشطة الأخيرة</string>
+    <string name="no_activities_yet">لا توجد أنشطة بعد. انضم أو استضف جلسة لرؤيتها هنا.</string>
+    <string name="keep_participating">استمر في المشاركة لكسب ميداليتك الأولى!</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="sign_out_message">تسجيل الخروج من حسابك</string>
+    
+    <!-- Event Details -->
+    <string name="about_this_session">حول هذه الجلسة</string>
+    <string name="what_to_bring">ما يجب إحضاره</string>
+    <string name="participants">المشاركون</string>
+    <string name="total">الإجمالي</string>
+    <string name="free">مجاني</string>
+    <string name="book_now">احجز الآن</string>
+    <string name="hosted_by_verified_coach">استضافه مدرب معتمد</string>
+    <string name="date">التاريخ</string>
+    <string name="time">الوقت</string>
+    <string name="location">الموقع</string>
+    <string name="price">السعر</string>
+    <string name="nearby">بالقرب</string>
+    <string name="availability">التوفر</string>
+    <string name="view_profile">عرض الملف الشخصي</string>
+    <string name="message">رسالة</string>
+    <string name="no_participants_yet">لا يوجد مشاركون بعد</string>
+    
+    <!-- Settings Additional -->
+    <string name="retry">إعادة المحاولة</string>
+    <string name="log_out">تسجيل الخروج</string>
+    <string name="profile_settings">الملف الشخصي والإعدادات</string>
+    <string name="settings_unavailable">الإعدادات غير متاحة</string>
+    <string name="ai_preferences">تفضيلات الذكاء الاصطناعي</string>
+    <string name="privacy">الخصوصية</string>
+    <string name="notifications">الإشعارات</string>
+    <string name="app_info_title">معلومات التطبيق</string>
+    <string name="running">الجري</string>
+    <string name="swimming">السباحة</string>
+    <string name="hiking">المشي لمسافات طويلة</string>
+    <string name="cycling">ركوب الدراجات</string>
+    <string name="beginner">مبتدئ</string>
+    <string name="intermediate">متوسط</string>
+    <string name="advanced">متقدم</string>
+    
+    <!-- Authentication Additional -->
+    <string name="verify_your_email">تحقق من بريدك الإلكتروني</string>
+    <string name="verification_email_sent">أرسلنا رابط التحقق إلى %1$s. يرجى التحقق للمتابعة.</string>
+    <string name="resend_verification_email">إعادة إرسال بريد التحقق</string>
+    <string name="enter_email_first">أدخل بريدك الإلكتروني أولاً</string>
+    <string name="fill_all_fields">يرجى ملء جميع الحقول</string>
+    <string name="enter_password">أدخل كلمة المرور</string>
+    
+    <!-- Sign Up -->
+    <string name="create_account">إنشاء حساب</string>
+    <string name="join_our_community">انضم إلى مجتمعنا الرياضي</string>
+    <string name="name">الاسم</string>
+    <string name="full_name">الاسم الكامل</string>
+    <string name="location_state_province">الموقع (الولاية/المحافظة)</string>
+    <string name="enter_location">أدخل (الولاية/المحافظة)</string>
+    <string name="confirm_password">تأكيد كلمة المرور</string>
+    <string name="create_password">إنشاء كلمة مرور</string>
+    <string name="confirm_your_password">أكد كلمة المرور</string>
+    <string name="accept_terms">أوافق على الشروط والأحكام</string>
+    <string name="accept_terms_error">يرجى قبول الشروط والأحكام</string>
+    <string name="already_have_account">لديك حساب بالفعل؟</string>
+    <string name="sign_in_link">تسجيل الدخول</string>
+    <string name="or_sign_up_with">أو التسجيل مع</string>
+    <string name="passwords_not_match">كلمات المرور غير متطابقة</string>
+    <string name="password_too_short">يجب أن تكون كلمة المرور 6 أحرف على الأقل</string>
+    
+    <!-- Reset Password -->
+    <string name="reset_password">إعادة تعيين كلمة المرور</string>
+    <string name="reset_password_description">أدخل عنوان بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور</string>
+    <string name="email_address">عنوان البريد الإلكتروني</string>
+    <string name="enter_email_address">يرجى إدخال عنوان بريدك الإلكتروني</string>
+    <string name="send_reset_link">إرسال رابط إعادة التعيين</string>
+    <string name="check_your_email">تحقق من بريدك الإلكتروني</string>
+    <string name="password_reset_sent">أرسلنا رابط إعادة تعيين كلمة المرور إلى</string>
+    <string name="click_link_reset">انقر على الرابط في البريد الإلكتروني لإعادة تعيين كلمة المرور. إذا لم تر البريد، تحقق من مجلد الرسائل غير المرغوب فيها.</string>
+    <string name="back_to_sign_in">العودة لتسجيل الدخول</string>
+    <string name="remember_password">تتذكر كلمة المرور؟</string>
+    <string name="didnt_receive_email">لم تستلم البريد؟ إعادة الإرسال</string>
+    
+    <!-- White Label -->
+    <string name="change">تغيير</string>
+    <string name="upload_logo">رفع الشعار</string>
+    <string name="primary_color">الأساسي</string>
+    <string name="secondary_color">الثانوي</string>
+    <string name="accent_color">التمييز</string>
+    <string name="confirm">تأكيد</string>
+    <string name="gallery">المعرض</string>
+    <string name="photo">صورة</string>
+    <string name="uploading">جاري الرفع…</string>
+    <string name="colors">الألوان</string>
+    <string name="select_font">اختر خطاً</string>
+    <string name="company_name">اسم الشركة</string>
+    <string name="contact_email">البريد الإلكتروني للاتصال</string>
+    <string name="footer_text">نص التذييل (اختياري)</string>
+    <string name="preview">معاينة</string>
+    <string name="save_button">حفظ</string>
+    <string name="error_title">خطأ</string>
+    <string name="success_title">نجح</string>
+    <string name="choose_color">اختر %1$s</string>
+    <string name="color_primary">اللون الأساسي</string>
+    <string name="color_secondary">اللون الثانوي</string>
+    <string name="color_accent">لون التمييز</string>
+    <string name="preview_text">معاينة</string>
+    <string name="file_formats">PNG, JPG, SVG (حد أقصى 5MB)</string>
+    
+    <!-- AI Coach -->
+    <string name="sync_fitness_required">مطلوب مزامنة اللياقة البدنية</string>
+    <string name="connect_strava">ربط Strava</string>
+    <string name="permissions_granted_check">لقد منحت الأذونات - تحقق</string>
+    <string name="keep_going">استمر! أنت تقوم بعمل رائع! 💪</string>
+    <string name="this_week">هذا الأسبوع</string>
+    <string name="workouts">التدريبات</string>
+    <string name="calories">السعرات الحرارية</string>
+    <string name="minutes">الدقائق</string>
+    <string name="weekly_goal">الهدف الأسبوعي</string>
+    <string name="loading_weather">جاري تحميل الطقس…</string>
+    <string name="fetching_location">جاري جلب موقعك…</string>
+    <string name="weather_unavailable">الطقس غير متاح</string>
+    <string name="enable_location_weather">قم بتمكين الموقع لرؤية الطقس</string>
+    <string name="progress">التقدم</string>
+    <string name="reward">المكافأة: %1$s</string>
+    <string name="start_challenge">بدء التحدي</string>
+    <string name="find_partner">العثور على شريك</string>
+    <string name="personalized_for_you">مخصص لك</string>
+    <string name="based_on_activity">بناءً على تاريخ نشاطك وتفضيلاتك</string>
+    <string name="join_now">انضم الآن</string>
+    <string name="unavailable">غير متاح</string>
+    <string name="workout_video_library">مكتبة فيديوهات التدريب</string>
+    <string name="watch_tutorials">شاهد دروساً ومرشدات الشكل بقيادة الخبراء</string>
+    <string name="no_videos_available">لا توجد فيديوهات متاحة في الوقت الحالي</string>
+    <string name="perfect_weather_training">طقس مثالي للتدريب!</string>
+    <string name="weather_today">طقس اليوم</string>
+    
+    <!-- Chat -->
+    <string name="type_message">اكتب رسالة…</string>
+    <string name="profile_details">تفاصيل الملف الشخصي</string>
+    <string name="view_participants">عرض المشاركين</string>
+    <string name="leave_group">مغادرة المجموعة</string>
+    
+    <!-- Premium -->
+    <string name="choose_your_plan">اختر خطتك</string>
+    <string name="premium_plans">الخطط المميزة</string>
+    <string name="unlock_potential">افتح إمكانياتك</string>
+    <string name="unlimited_activities">أنشئ أنشطة غير محدودة ونمّي عملك التدريبي</string>
+    <string name="current_plan">الخطة الحالية</string>
+    <string name="current_plan_type">الحالي: %1$s</string>
+    <string name="activities_this_month">الأنشطة هذا الشهر: %1$s</string>
+    <string name="free_activities_remaining">الأنشطة المجانية المتبقية: %1$d</string>
+    <string name="popular">شائع</string>
+    <string name="advanced_analytics">التحليلات المتقدمة</string>
+    <string name="priority_support">الدعم ذو الأولوية</string>
+    <string name="custom_branding">العلامة التجارية المخصصة</string>
+    <string name="featured_listing">القائمة المميزة</string>
+    <string name="white_label_solution">حل العلامة البيضاء</string>
+    <string name="configure_white_label">تكوين العلامة البيضاء</string>
+    <string name="why_choose_premium">لماذا تختار Premium؟</string>
+    <string name="analytics">التحليلات</string>
+    <string name="billing">الفواتير</string>
+    <string name="subscription_activated">تم تفعيل اشتراكك بنجاح!</string>
+    <string name="payment_form_error">خطأ في عرض نموذج الدفع</string>
+    
+    <!-- AI Matchmaker -->
+    <string name="connect">الاتصال</string>
+    <string name="join_activity">انضم إلى النشاط</string>
+    <string name="hi_im_ai_matchmaker">مرحباً! أنا صانع المطابقة بالذكاء الاصطناعي. يمكنني مساعدتك في العثور على شركاء رياضيين أو أنشطة مثالية. ماذا تريد أن تفعل اليوم؟</string>
+    <string name="find_running_partner">العثور على شريك للجري</string>
+    <string name="join_group_activity">الانضمام إلى نشاط جماعي</string>
+    <string name="discover_new_sports">اكتشاف رياضات جديدة</string>
+    
+    <!-- AI Suggestions -->
+    <string name="ai_powered_recommendations">توصيات مدعومة بالذكاء الاصطناعي</string>
+    <string name="personalized_for_you_short">مخصص لك</string>
+    <string name="based_on_activity_preferences">بناءً على نشاطك وتفضيلاتك</string>
+    <string name="cardio">كارديو</string>
+    <string name="morning_sessions">جلسات الصباح</string>
+    <string name="outdoor">في الهواء الطلق</string>
+    <string name="why_these_activities">لماذا هذه الأنشطة؟</string>
+    <string name="selected_activities_matching">لقد اخترنا أنشطة تتطابق مع مستواك والرياضات المفضلة وجدولك المعتاد. هذه الأنشطة قريبة ولديها توفر.</string>
+    <string name="ai_pick">اختيار الذكاء الاصطناعي</string>
+    <string name="location_permission_required">إذن الموقع مطلوب</string>
+    <string name="location_permission_message">لعرض موقعك والأنشطة القريبة، نحتاج إلى إذن موقعك.</string>
+    <string name="allow">السماح</string>
+    <string name="map">الخريطة</string>
+    <string name="list">القائمة</string>
+    
+    <!-- Create Activity -->
+    <string name="create_activity">إنشاء نشاط</string>
+    <string name="activity_title">عنوان النشاط *</string>
+    <string name="activity_title_example">مثال: جري صباحي في الحديقة</string>
+    <string name="description">الوصف</string>
+    <string name="tell_participants_expect">أخبر المشاركين بما يمكن توقعه…</string>
+    <string name="enter_address_venue">أدخل العنوان أو اسم المكان</string>
+    <string name="select_date">اختر التاريخ</string>
+    <string name="location_star">الموقع *</string>
+    <string name="date_star">التاريخ *</string>
+    <string name="time_star">الوقت *</string>
+    <string name="select_time">اختر الوقت</string>
+    <string name="select_sport">اختر رياضة</string>
+    <string name="pick_from_map">اختر من الخريطة</string>
+    <string name="max_20">الحد الأقصى 20</string>
+    <string name="select_level">اختر المستوى</string>
+    <string name="select_visibility">اختر الرؤية</string>
+    <string name="pick_location_map">اختر الموقع على الخريطة</string>
+    <string name="tap_map_select_location">اضغط في أي مكان على الخريطة لاختيار موقعك</string>
+    <string name="selected_location">الموقع المحدد</string>
+    <string name="fetching_address">جاري جلب العنوان…</string>
+    <string name="coordinates">الإحداثيات: %1$s، %2$s</string>
+    <string name="confirm_location">تأكيد الموقع</string>
+    <string name="sport_type">نوع الرياضة *</string>
+    <string name="skill_level">المستوى</string>
+    <string name="visibility">الرؤية</string>
+    
+    <!-- Facebook App ID -->
+    <string name="facebook_app_id">1890262184922204</string>
+    <string name="facebook_client_token">e9775fbaefb3dd9d97907864d6c63045</string>
+    
+    <!-- Create Session -->
+    <string name="usd">دولار</string>
+    <string name="unknown_location">موقع غير معروف</string>
+    <string name="zoom_in">تكبير</string>
+    <string name="zoom_out">تصغير</string>
+    <string name="new_chat">محادثة جديدة</string>
+    <string name="no_conversations_yet">لا توجد محادثات بعد</string>
+    <string name="start_new_chat_message">ابدأ محادثة جديدة أو انضم إلى نشاط لإنشاء اتصالات.</string>
+    
+    <!-- Achievements -->
+    <string name="achievements_title">الإنجازات</string>
+    <string name="level_format">المستوى %1$d</string>
+    <string name="category_format">الفئة: %1$s</string>
+    <string name="unlocked_on">تم فتحه في %1$s</string>
+    <string name="progress_format">%1$d/%2$d التقدم</string>
+    <string name="unlocked">مفتوح</string>
+    <string name="in_progress">قيد التقدم</string>
+    <string name="challenge_progress_format">%1$d / %2$d (%3$d%%)</string>
+    <string name="challenge_progress_simple">%1$d / %2$d</string>
+    <string name="completed_fr">مكتمل</string>
+    <string name="your_position">موقعك</string>
+    <string name="page_format">الصفحة %1$d / %2$d</string>
+    <string name="previous_page">الصفحة السابقة</string>
+    <string name="next_page">الصفحة التالية</string>
+    <string name="loading_dots">جاري التحميل…</string>
+    
+    <!-- Coach Dashboard -->
+    <string name="total_earnings">إجمالي الأرباح</string>
+    <string name="income">الدخل</string>
+    <string name="feedback">التعليقات</string>
+    <string name="days_with_earnings">الأيام مع الأرباح</string>
+    <string name="total_earnings_format">الإجمالي: $%1$d</string>
+    <string name="average_rating_from_events">متوسط التقييم من %1$d حدث</string>
+    <string name="no_reviews_yet">لا توجد مراجعات بعد</string>
+    <string name="view_details">عرض التفاصيل</string>
+    <string name="previous_month">الشهر السابق</string>
+    <string name="next_month">الشهر التالي</string>
+    <string name="withdraw">سحب</string>
+    <string name="withdraw_funds">سحب الأموال</string>
+    <string name="withdraw_amount">مبلغ السحب</string>
+    <string name="enter_amount">أدخل المبلغ</string>
+    <string name="available_balance">الرصيد المتاح: $%1$.2f</string>
+    <string name="withdraw_all">سحب الكل</string>
+    <string name="minimum_withdraw">الحد الأدنى للسحب: $%1$.2f</string>
+    <string name="withdraw_success">تم إرسال طلب السحب بنجاح</string>
+    <string name="withdraw_error">فشل معالجة طلب السحب</string>
+    <string name="insufficient_balance">رصيد غير كاف</string>
+    <string name="invalid_amount">مبلغ غير صالح</string>
+    <string name="withdraw_processing">طلب السحب قيد المعالجة</string>
+    <string name="bank_account">الحساب البنكي</string>
+    <string name="add_bank_account">إضافة حساب بنكي</string>
+    <string name="enter_bank_account">أدخل رقم الحساب البنكي</string>
+    <string name="bank_account_min_length">يجب أن يحتوي الحساب البنكي على 10 أحرف على الأقل</string>
+    
+    <!-- Stripe Publishable Key -->
+    <string name="stripe_publishable_key">pk_test_51SYaif56MHhsen2TYcMDg9VElyxzT8UsB8kWKaPrgxKwprD0tJIFe05w8GAVwNjOVD1cQBA0jfuqKPBEtylYqTBn00EdT2Q2ta</string>
+    
+    <!-- Settings Labels -->
+    <string name="ai_suggestions">اقتراحات الذكاء الاصطناعي</string>
+    <string name="motivation_tips">نصائح التحفيز</string>
+    <string name="coach_recommendations">توصيات المدرب</string>
+    <string name="smart_notifications">الإشعارات الذكية</string>
+    <string name="public_profile">الملف الشخصي العام</string>
+    <string name="show_location">إظهار الموقع</string>
+    <string name="blocked_users">المستخدمون المحظورون</string>
+    <string name="push_notifications">الإشعارات الفورية</string>
+    <string name="email_notifications">إشعارات البريد الإلكتروني</string>
+    <string name="notification_sound">الصوت</string>
+    <string name="terms_of_service">شروط الخدمة</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="contact_support">اتصل بالدعم</string>
+    <string name="about_app">حول</string>
+    
+    <!-- Create Session -->
+    <string name="create_session">إنشاء جلسة</string>
+    <string name="session_title">عنوان الجلسة *</string>
+    <string name="session_title_example">مثال: جلسة قوة مسائية</string>
+    <string name="price_per_session">السعر لكل جلسة *</string>
+    <string name="price_example">مثال: 20</string>
+    <string name="start_session">بداية الجلسة</string>
+    <string name="end_session">نهاية الجلسة</string>
+    <string name="max_participants">الحد الأقصى للمشاركين: %1$d</string>
+    
+    <!-- Messages -->
+    <string name="messages">الرسائل</string>
+    <string name="search_conversations">البحث عن المحادثات…</string>
+    
+    <!-- Achievements -->
+    <string name="achievements">الإنجازات</string>
+    <string name="xp_progress">تقدم XP</string>
+    <string name="your_level">مستواك</string>
+    <string name="best_streak">أفضل سلسلة</string>
+    <string name="day_streak">سلسلة الأيام</string>
+    <string name="leaderboard">لوحة المتصدرين</string>
+    <string name="challenges">التحديات</string>
+    <string name="badges">الشارات</string>
+    <string name="category_activity">الفئة: نشاط</string>
+    <string name="unlocked_on_format">تم فتحه في</string>
+    
+    <!-- Profile -->
+    <string name="interests">الاهتمامات</string>
+    <string name="skill_levels">مستويات المهارة</string>
+    
+    <!-- Notifications -->
+    <string name="no_notifications">لا توجد إشعارات</string>
+    <string name="no_notifications_description">سنخطرك عندما يحدث شيء ما</string>
+    <string name="no_notifications_available">لا توجد إشعارات متاحة</string>
+    <string name="like_back">الإعجاب مرة أخرى</string>
+    <string name="welcome">مرحباً</string>
+    <string name="dismiss">إغلاق</string>
+    <string name="rate">تقييم</string>
+    
+    <!-- Discover -->
+    <string name="discover">اكتشف</string>
+    <string name="search_sports_people_places">البحث عن الرياضات أو الأشخاص أو الأماكن…</string>
+    <string name="verified_coaches">المدربون المعتمدون</string>
+    <string name="certified_triathlon_coach">مدرب ثلاثي معتمد</string>
+    <string name="reviews">مراجعات</string>
+    <string name="browse_by_sport">تصفح حسب الرياضة</string>
+    <string name="trending_near_you">الشائع بالقرب منك</string>
+    <string name="spots">أماكن</string>
+    <string name="no_categories_match">لا توجد فئات تطابق بحثك</string>
+    <string name="no_activities_match">لا توجد أنشطة تطابق بحثك</string>
+    <string name="no_data_available">لا توجد بيانات متاحة</string>
+    <string name="follow">متابعة</string>
+    <string name="active_now">نشط الآن</string>
+    <string name="no_active_users_match">لا يوجد مستخدمون نشطون يطابقون بحثك</string>
+    
+    <!-- Quick Match -->
+    <string name="favorite_sports">الرياضات المفضلة</string>
+    <string name="unknown">غير معروف</string>
+    <string name="fitness_enthusiast">عاشق اللياقة البدنية ومغامر في الهواء الطلق</string>
+    <string name="see_more_profiles">رؤية المزيد من الملفات الشخصية</string>
+    <string name="back_to_home">العودة إلى الصفحة الرئيسية</string>
+    <string name="like">أعجبني</string>
+    <string name="nope">لا</string>
+</resources>
+

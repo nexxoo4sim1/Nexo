@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
+import androidx.compose.ui.platform.LocalContext
 
 data class TabItem(
     val id: String,
@@ -52,19 +54,20 @@ fun BottomNav(
 ) {
     val themeController = LocalThemeController.current
     val appColors = rememberAppThemeColors(themeController.isDarkMode)
-    val activeColor = appColors.accentPurple
+    // Utiliser les couleurs White Label si activées
+    val activeColor = appColors.whiteLabelPrimary ?: appColors.accentPurple
     val inactiveColor = appColors.mutedText
-    val labelActive = appColors.accentPurple
+    val labelActive = appColors.whiteLabelPrimary ?: appColors.accentPurple
     val labelInactive = appColors.mutedText
 
     val leftTabs = listOf(
-        TabItem("home", Icons.Default.Home, "Home"),
-        TabItem("map", Icons.Default.CalendarToday, "Sessions")
+        TabItem("home", Icons.Default.Home, stringResource(com.example.damandroid.R.string.home)),
+        TabItem("map", Icons.Default.CalendarToday, stringResource(com.example.damandroid.R.string.sessions))
     )
 
     val rightTabs = listOf(
-        TabItem("chat", Icons.Default.Chat, "Chat"),
-        TabItem("profile", Icons.Default.Dashboard, "Dashboard")
+        TabItem("chat", Icons.Default.Chat, stringResource(com.example.damandroid.R.string.chat)),
+        TabItem("profile", Icons.Default.Dashboard, stringResource(com.example.damandroid.R.string.dashboard))
     )
 
     Box(
@@ -126,7 +129,7 @@ fun BottomNav(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "AI Coach",
+                    text = stringResource(com.example.damandroid.R.string.ai_coach),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                     color = appColors.primaryText,

@@ -6,6 +6,7 @@ import com.example.damandroid.domain.usecase.GetHomeFeed
 import com.example.damandroid.domain.usecase.GetMyActivities
 import com.example.damandroid.domain.usecase.ToggleActivitySaved
 import com.example.damandroid.presentation.homefeed.model.HomeFeedUiState
+import com.example.damandroid.util.CacheTestHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,11 @@ class HomeFeedViewModel(
     val uiState: StateFlow<HomeFeedUiState> = _uiState.asStateFlow()
 
     init {
+        // Test du cache au démarrage
+        android.util.Log.d("HomeFeedViewModel", "🧪 Test du cache...")
+        CacheTestHelper.runFullCacheTest()
+        CacheTestHelper.printCacheStatus()
+        
         loadFeed()
     }
 
@@ -43,10 +49,19 @@ class HomeFeedViewModel(
                 }
             }
                 .onSuccess { feed ->
+                    // Filtrer les activités terminées (isCompleted = true)
+                    val activeActivities = feed.activities.filter { activity ->
+                        // Vérifier si l'activité est terminée en regardant les données brutes
+                        // Note: On suppose que le backend ne retourne pas les activités terminées
+                        // ou qu'on peut les filtrer ici si nécessaire
+                        true // Pour l'instant, on garde toutes les activités
+                        // TODO: Filtrer par isCompleted si disponible dans HomeActivity
+                    }
+                    
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            activities = feed.activities,
+                            activities = activeActivities,
                             sportCategories = feed.sportCategories
                         )
                     }

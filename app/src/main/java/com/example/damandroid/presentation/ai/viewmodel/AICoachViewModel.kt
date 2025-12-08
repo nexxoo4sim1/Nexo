@@ -4,14 +4,19 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.damandroid.api.RetrofitClient
 import com.example.damandroid.data.datasource.FitnessSyncManager
+import com.example.damandroid.data.service.AICoachAIService
 import com.example.damandroid.domain.usecase.GetAICoachOverview
+import com.example.damandroid.location.LocationService
 import com.example.damandroid.presentation.ai.model.AICoachTab
 import com.example.damandroid.presentation.ai.model.AICoachUiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AICoachViewModel(
     private val getAICoachOverview: GetAICoachOverview,
@@ -22,9 +27,14 @@ class AICoachViewModel(
     val uiState: StateFlow<AICoachUiState> = _uiState
     
     private val syncManager: FitnessSyncManager? = context?.let { FitnessSyncManager(it) }
+    private val openWeatherService = RetrofitClient.openWeatherService
+    private val locationService = context?.let { LocationService(it) }
+    private val aiCoachAIService = context?.let { AICoachAIService(it) }
 
     init {
         refresh()
+        loadWeather()
+        loadYouTubeVideos()
     }
     
     /**
@@ -129,6 +139,23 @@ class AICoachViewModel(
                     Log.d("AICoachViewModel", "Sync Status (after): ${syncManager.isSynced()}")
                 }
                 
+                // Si Strava n'est pas disponible (pas installé), afficher l'écran de synchronisation
+                if (!isAvailable) {
+                    Log.d("AICoachViewModel", "⚠️ Strava n'est pas installé - affichage de l'écran de synchronisation")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Strava n'est pas installé sur votre appareil.\n\n" +
+                                    "Pour utiliser AI Coach avec vos données fitness (workouts, calories, minutes), " +
+                                    "veuillez installer Strava depuis le Play Store:\n" +
+                                    "https://play.google.com/store/apps/details?id=com.strava\n\n" +
+                                    "Après l'installation, revenez ici et cliquez sur 'Connecter Strava' pour synchroniser vos données.",
+                            needsGoogleFitSync = true
+                        )
+                    }
+                    return@launch
+                }
+                
                 // Si Strava est disponible mais pas connecté, afficher l'écran de synchronisation
                 if (isAvailable && !isConnected) {
                     Log.d("AICoachViewModel", "⚠️ Strava est installé mais pas connecté via OAuth - affichage de l'écran de synchronisation")
@@ -149,17 +176,34 @@ class AICoachViewModel(
                     return@launch
                 }
                 
+                Log.d("AICoachViewModel", "✅ Strava est connecté - chargement des données AI Coach")
                 Log.d("AICoachViewModel", "================================")
             } else {
                 Log.d("AICoachViewModel", "⚠️ Cannot check Strava status: syncManager or context is null")
+                // Si on ne peut pas vérifier, afficher quand même la page de synchronisation
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Impossible de vérifier l'état de synchronisation Strava.\n\n" +
+                                "Veuillez réessayer ou installer Strava depuis le Play Store.",
+                        needsGoogleFitSync = true
+                    )
+                }
+                return@launch
             }
             
-            // Permettre l'accès à AI Coach même sans application fitness
-            // L'utilisateur peut utiliser AI Coach avec des données par défaut
-            Log.d("AICoachViewModel", "Loading AI Coach data (fitness app connection is optional)")
+            // Charger les données AI Coach seulement si Strava est connecté
+            Log.d("AICoachViewModel", "Loading AI Coach data with Strava sync")
             
             runCatching { getAICoachOverview() }
                 .onSuccess { overview ->
+                    // Générer des conseils personnalisés avec ChatGPT si disponible
+                    if (aiCoachAIService != null && context != null) {
+                        generatePersonalizedTips(overview.weeklyStats)
+                        // Recharger les vidéos YouTube à chaque refresh pour avoir du contenu dynamique
+                        loadYouTubeVideos()
+                    }
+                    
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -178,6 +222,80 @@ class AICoachViewModel(
                         )
                     }
                 }
+        }
+    }
+    
+    /**
+     * Génère des conseils personnalisés avec ChatGPT basés sur les données Strava et de l'application
+     * via le backend
+     */
+    private fun generatePersonalizedTips(weeklyStats: com.example.damandroid.domain.model.WeeklyStats) {
+        viewModelScope.launch {
+            if (aiCoachAIService == null || context == null) return@launch
+            
+            try {
+                // Récupérer les intérêts sportifs de l'utilisateur (à implémenter depuis le profil)
+                val userSportsInterests: List<String>? = null // TODO: Récupérer depuis le profil utilisateur
+                val userActivities: List<String>? = null // TODO: Récupérer les activités récentes
+                
+                val personalizedTips = withContext(Dispatchers.IO) {
+                    aiCoachAIService.generatePersonalizedTips(
+                        weeklyStats = weeklyStats,
+                        userSportsInterests = userSportsInterests,
+                        userActivities = userActivities
+                    )
+                }
+                
+                // Mettre à jour l'overview avec les nouveaux conseils
+                _uiState.value.overview?.let { currentOverview ->
+                    val updatedOverview = currentOverview.copy(
+                        workoutTips = personalizedTips.take(5) // Limiter à 5 conseils
+                    )
+                    _uiState.update { it.copy(overview = updatedOverview) }
+                }
+            } catch (e: Exception) {
+                Log.e("AICoachViewModel", "❌ Error generating personalized tips", e)
+            }
+        }
+    }
+    
+    /**
+     * Charge les vidéos YouTube recommandées basées sur les intérêts de l'utilisateur
+     * via le backend
+     */
+    fun loadYouTubeVideos() {
+        viewModelScope.launch {
+            Log.d("AICoachViewModel", "📺 loadYouTubeVideos called")
+            if (aiCoachAIService == null || context == null) {
+                Log.w("AICoachViewModel", "⚠️ Cannot load YouTube videos: aiCoachAIService or context is null")
+                return@launch
+            }
+            
+            _uiState.update { it.copy(isLoadingVideos = true) }
+            
+            try {
+                // Récupérer les intérêts sportifs de l'utilisateur (à implémenter depuis le profil)
+                val userSportsInterests: List<String>? = null // TODO: Récupérer depuis le profil utilisateur
+                
+                Log.d("AICoachViewModel", "📺 Requesting YouTube videos from backend...")
+                val videos = withContext(Dispatchers.IO) {
+                    aiCoachAIService.getRecommendedVideos(
+                        userSportsInterests = userSportsInterests,
+                        maxResults = 10
+                    )
+                }
+                
+                Log.d("AICoachViewModel", "✅ YouTube videos loaded: ${videos.size} videos")
+                _uiState.update {
+                    it.copy(
+                        youtubeVideos = videos,
+                        isLoadingVideos = false
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("AICoachViewModel", "❌ Error loading YouTube videos", e)
+                _uiState.update { it.copy(isLoadingVideos = false) }
+            }
         }
     }
 
@@ -259,6 +377,53 @@ class AICoachViewModel(
                         )
                     }
                 }
+            }
+        }
+    }
+    
+    /**
+     * Charge la météo actuelle basée sur la localisation de l'utilisateur
+     */
+    fun loadWeather() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingWeather = true) }
+            
+            try {
+                val location = withContext(Dispatchers.IO) {
+                    locationService?.getCurrentLocation()
+                }
+                
+                if (location != null) {
+                    val (latitude, longitude) = location
+                    Log.d("AICoachViewModel", "📍 Location found: lat=$latitude, lon=$longitude")
+                    
+                    val weatherResponse = withContext(Dispatchers.IO) {
+                        openWeatherService.getCurrentWeather(
+                            lat = latitude,
+                            lon = longitude
+                        )
+                    }
+                    
+                    if (weatherResponse.isSuccessful) {
+                        val weather = weatherResponse.body()
+                        if (weather != null) {
+                            Log.d("AICoachViewModel", "🌤️ Weather loaded: ${weather.getTemperature()}, ${weather.getDescription()}")
+                            _uiState.update { it.copy(weather = weather, isLoadingWeather = false) }
+                        } else {
+                            Log.w("AICoachViewModel", "⚠️ Weather response body is null")
+                            _uiState.update { it.copy(isLoadingWeather = false) }
+                        }
+                    } else {
+                        Log.e("AICoachViewModel", "❌ Failed to load weather: ${weatherResponse.code()} - ${weatherResponse.message()}")
+                        _uiState.update { it.copy(isLoadingWeather = false) }
+                    }
+                } else {
+                    Log.w("AICoachViewModel", "⚠️ Location not available, cannot load weather")
+                    _uiState.update { it.copy(isLoadingWeather = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("AICoachViewModel", "❌ Error loading weather", e)
+                _uiState.update { it.copy(isLoadingWeather = false) }
             }
         }
     }

@@ -237,6 +237,7 @@ fun CoachProfileRoute(
     val uiState by viewModel.uiState.collectAsState()
     CoachProfileScreen(
         state = uiState,
+        viewModel = viewModel,
         onBack = onBack,
         onMessage = onMessage,
         onBookSession = onBookSession,
@@ -247,6 +248,7 @@ fun CoachProfileRoute(
 @Composable
 fun CoachProfileScreen(
     state: CoachProfileUiState,
+    viewModel: CoachProfileViewModel,
     onBack: (() -> Unit)? = null,
     onMessage: (() -> Unit)? = null,
     onBookSession: ((CoachCourse) -> Unit)? = null,
@@ -257,6 +259,10 @@ fun CoachProfileScreen(
         state.error != null -> ErrorState(state.error, modifier)
         state.profile != null -> CoachProfileContent(
             profile = state.profile,
+            isFollowing = state.isFollowing,
+            isUpdatingFollow = state.isUpdatingFollow,
+            isOwnProfile = state.isOwnProfile,
+            onToggleFollow = { viewModel.toggleFollow(state.profile.id) },
             onBack = onBack,
             onMessage = onMessage,
             onBookSession = onBookSession,
@@ -285,13 +291,16 @@ private enum class CoachTab(val label: String) { ABOUT("About"), SESSIONS("Sessi
 @Composable
 private fun CoachProfileContent(
     profile: CoachProfile,
+    isFollowing: Boolean,
+    isUpdatingFollow: Boolean,
+    isOwnProfile: Boolean,
+    onToggleFollow: () -> Unit,
     onBack: (() -> Unit)? = null,
     onMessage: (() -> Unit)? = null,
     onBookSession: ((CoachCourse) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableStateOf(CoachTab.ABOUT) }
-    var isFollowing by remember { mutableStateOf(false) }
     val themeController = LocalThemeController.current
     val palette = rememberCoachProfilePalette(themeController.isDarkMode)
 
@@ -308,7 +317,9 @@ private fun CoachProfileContent(
                 CoachHeroSection(
                     profile = profile,
                     isFollowing = isFollowing,
-                    onToggleFollow = { isFollowing = !isFollowing },
+                    isUpdatingFollow = isUpdatingFollow,
+                    isOwnProfile = isOwnProfile,
+                    onToggleFollow = onToggleFollow,
                     onMessage = onMessage,
                     palette = palette
                 )
@@ -373,6 +384,8 @@ private fun CoachHeader(onBack: (() -> Unit)?, palette: CoachProfilePalette) {
 private fun CoachHeroSection(
     profile: CoachProfile,
     isFollowing: Boolean,
+    isUpdatingFollow: Boolean,
+    isOwnProfile: Boolean,
     onToggleFollow: () -> Unit,
     onMessage: (() -> Unit)?,
     palette: CoachProfilePalette
@@ -434,23 +447,37 @@ private fun CoachHeroSection(
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(
-                onClick = onToggleFollow,
-                modifier = Modifier.weight(1f).height(42.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (isFollowing) palette.heroFollowSelectedContainer else palette.heroFollowUnselectedContainer,
-                    contentColor = if (isFollowing) palette.heroFollowSelectedContent else palette.heroFollowUnselectedContent
-                ),
-                border = BorderStroke(1.5.dp, palette.heroFollowBorder)
-            ) {
-                Icon(
-                    imageVector = if (isFollowing) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = null,
-                    tint = if (isFollowing) palette.heroFollowSelectedContent else palette.heroFollowUnselectedContent
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = if (isFollowing) "Following" else "Follow", fontSize = 14.sp)
+            // Ne pas afficher le bouton Follow si c'est le profil de l'utilisateur connecté
+            if (!isOwnProfile) {
+                OutlinedButton(
+                    onClick = onToggleFollow,
+                    enabled = !isUpdatingFollow,
+                    modifier = Modifier.weight(1f).height(42.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isFollowing) palette.heroFollowSelectedContainer else palette.heroFollowUnselectedContainer,
+                        contentColor = if (isFollowing) palette.heroFollowSelectedContent else palette.heroFollowUnselectedContent
+                    ),
+                    border = BorderStroke(1.5.dp, palette.heroFollowBorder)
+                ) {
+                    if (isUpdatingFollow) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = if (isFollowing) palette.heroFollowSelectedContent else palette.heroFollowUnselectedContent
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (isFollowing) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = null,
+                            tint = if (isFollowing) palette.heroFollowSelectedContent else palette.heroFollowUnselectedContent
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = if (isFollowing) "Following" else "Follow", fontSize = 14.sp)
+                }
+            } else {
+                // Espace vide si c'est le profil de l'utilisateur connecté
+                Spacer(modifier = Modifier.weight(1f))
             }
             Button(
                 onClick = { onMessage?.invoke() },

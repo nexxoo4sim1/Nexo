@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.example.damandroid.R
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.example.damandroid.domain.model.NotificationItem
@@ -73,6 +76,7 @@ fun NotificationsContent(
     onMarkAllRead: () -> Unit,
     onLikeBack: ((String) -> Unit)? = null,
     onStartChat: ((String, String) -> Unit)? = null, // userId, userName
+    onReviewRequest: ((String, String) -> Unit)? = null, // activityId, activityTitle
     modifier: Modifier = Modifier
 ) {
     val themeController = LocalThemeController.current
@@ -110,7 +114,13 @@ fun NotificationsContent(
                         NotificationCard(
                             item = item,
                             colors = colors,
-                            onAction = { onNotificationRead(item.id) },
+                            onAction = {
+                                // Si c'est une notification de review, ouvrir le dialog de review
+                                if (item is NotificationItem.ActivityReviewRequest) {
+                                    onReviewRequest?.invoke(item.activityId, item.activityTitle)
+                                }
+                                onNotificationRead(item.id)
+                            },
                             onDismiss = { onNotificationRead(item.id) },
                             onLikeBack = onLikeBack,
                             onStartChat = onStartChat
@@ -155,7 +165,7 @@ private fun NotificationsHeader(
                 }
             }
             Text(
-                text = "Notifications",
+                text = stringResource(R.string.notifications),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.primaryText,
@@ -177,8 +187,15 @@ private fun NotificationCard(
     onStartChat: ((String, String) -> Unit)? = null
 ) {
     val icon = remember(item) { item.iconEmoji() }
-    val actionText = remember(item) { item.actionLabel() }
+    val actionText = remember(item) { 
+        val label = item.actionLabel()
+        android.util.Log.d("NotificationCard", "Notification type: ${item::class.simpleName}, actionLabel: $label")
+        label
+    }
     val timestamp = remember(item) { item.formattedTimestamp() }
+    
+    // Pour les notifications de review
+    val reviewNotification = if (item is NotificationItem.ActivityReviewRequest) item else null
     
     // Pour les notifications de likes
     val likeNotification = if (item is NotificationItem.LikeNotification) item else null
@@ -202,7 +219,7 @@ private fun NotificationCard(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(110.dp),
+                .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = colors.glassSurface),
             border = BorderStroke(2.dp, colors.glassBorder)
@@ -259,7 +276,7 @@ private fun NotificationCard(
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Dismiss", tint = colors.mutedText)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.dismiss), tint = colors.mutedText)
                     }
                 }
 
@@ -288,7 +305,7 @@ private fun NotificationCard(
                                     contentPadding = PaddingValues(horizontal = 20.dp)
                                 ) {
                                     Text(
-                                        text = "Chat",
+                                        text = stringResource(R.string.chat),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = colors.iconOnAccent
@@ -304,7 +321,7 @@ private fun NotificationCard(
                                     contentPadding = PaddingValues(horizontal = 20.dp)
                                 ) {
                                     Text(
-                                        text = "Welcome",
+                                        text = stringResource(R.string.welcome),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = Color.White
@@ -324,7 +341,7 @@ private fun NotificationCard(
                                     contentPadding = PaddingValues(horizontal = 20.dp)
                                 ) {
                                     Text(
-                                        text = "Like Back",
+                                        text = stringResource(R.string.like_back),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = colors.iconOnAccent
@@ -375,9 +392,9 @@ private fun EmptyState(colors: AppThemeColors, modifier: Modifier = Modifier) {
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text(text = "No notifications", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+        Text(text = stringResource(R.string.no_notifications), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = "We'll notify you when something happens", fontSize = 14.sp, color = colors.mutedText, textAlign = TextAlign.Center)
+        Text(text = stringResource(R.string.no_notifications_description), fontSize = 14.sp, color = colors.mutedText, textAlign = TextAlign.Center)
     }
 }
 
@@ -423,6 +440,7 @@ private fun NotificationItem.iconEmoji(): String = when (this) {
     is NotificationItem.ChallengeCompleted -> "🎯"
     is NotificationItem.SystemMessage -> "ℹ️"
     is NotificationItem.LikeNotification -> if (this.isMatch) "💕" else "❤️"
+    is NotificationItem.ActivityReviewRequest -> "⭐"
 }
 
 private fun NotificationItem.actionLabel(): String? = when (this) {
@@ -434,6 +452,7 @@ private fun NotificationItem.actionLabel(): String? = when (this) {
     is NotificationItem.ChallengeCompleted -> null
     is NotificationItem.SystemMessage -> null
     is NotificationItem.LikeNotification -> null // Les boutons sont gérés directement dans le composant
+    is NotificationItem.ActivityReviewRequest -> "Rate"
 }
 
 private fun NotificationItem.formattedTimestamp(): String {

@@ -11,5 +11,13 @@ interface ProfileRemoteDataSource {
     suspend fun updateProfile(userId: String, body: UpdateProfileRequestDto): UserProfileDto
     suspend fun uploadProfileImage(userId: String, fileName: String, mimeType: String, bytes: ByteArray): UserProfileDto
     suspend fun changePassword(userId: String, request: ChangePasswordRequestDto): MessageResponse
+    
+    suspend fun updateCoachVerificationStatus(
+        userId: String,
+        isCoachVerified: Boolean,
+        coachName: String,
+        confidenceScore: Double,
+        verificationReasons: List<String>
+    )
 }
 

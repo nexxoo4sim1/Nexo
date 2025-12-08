@@ -20,6 +20,10 @@ fun EventDetailsDto.toDomain(): EventDetails = EventDetails(
     time = time,
     price = price,
     host = host.toDomain(),
+    hostId = hostId,
+    sportType = sportType,
+    participants = participants,
+    level = level,
     highlights = highlights,
     agenda = agenda.map(EventAgendaItemDto::toDomain),
     attendees = attendees.map(EventAttendeeDto::toDomain),
@@ -30,7 +34,8 @@ private fun EventHostDto.toDomain(): EventHost = EventHost(
     name = name,
     avatarUrl = avatarUrl,
     rating = rating,
-    reviewsCount = reviewsCount
+    reviewsCount = reviewsCount,
+    isCoachVerified = isCoachVerified
 )
 
 private fun EventAgendaItemDto.toDomain(): EventAgendaItem = EventAgendaItem(

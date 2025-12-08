@@ -32,7 +32,8 @@ fun HomeActivityDto.toDomain(): HomeActivity = HomeActivity(
     spotsTotal = spotsTotal,
     spotsTaken = spotsTaken,
     level = level,
-    isSaved = isSaved
+    isSaved = isSaved,
+    price = price
 )
 
 fun SportCategoryDto.toDomain(): SportCategory = SportCategory(
@@ -95,6 +96,9 @@ fun ActivityResponse.toHomeActivityDto(): HomeActivityDto {
         else -> level.replaceFirstChar { it.uppercaseChar() }
     }
     
+    val mappedPrice = price // Le prix depuis ActivityResponse
+    android.util.Log.d("HomeFeedMapper", "Mapping activity: title=$title, price=$mappedPrice")
+    
     return HomeActivityDto(
         id = getActivityId(),
         title = title,
@@ -110,7 +114,8 @@ fun ActivityResponse.toHomeActivityDto(): HomeActivityDto {
         spotsTotal = participants,
         spotsTaken = participantIds?.size ?: 0, // Nombre réel de participants depuis participantIds
         level = formattedLevel,
-        isSaved = false // TODO: Récupérer l'état "saved" depuis l'API si disponible
+        isSaved = false, // TODO: Récupérer l'état "saved" depuis l'API si disponible
+        price = mappedPrice // Prix de la session (pour les sessions de coach)
     )
 }
 

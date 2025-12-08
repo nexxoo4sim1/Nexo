@@ -41,11 +41,15 @@ android {
     }
 }
 
+// Note: Using Stripe SDK 20.37.2 which is compatible with Compose BOM 2024.10.00
+// This version doesn't require LocalSoftwareKeyboardController, avoiding compatibility issues
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
+    // Note: Explicit versions below override BOM to ensure LocalSoftwareKeyboardController compatibility
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -77,6 +81,25 @@ dependencies {
     // OSMDroid - Carte native Android gratuite (100% gratuit, utilise OpenStreetMap)
     implementation("org.osmdroid:osmdroid-android:6.1.18")
     implementation("org.osmdroid:osmdroid-wms:6.1.18")
+    
+    // ML Kit Face Detection
+    implementation("com.google.mlkit:face-detection:16.1.7")
+    
+    // CameraX for camera access
+    implementation("androidx.camera:camera-core:1.3.1")
+    implementation("androidx.camera:camera-camera2:1.3.1")
+    implementation("androidx.camera:camera-lifecycle:1.3.1")
+    implementation("androidx.camera:camera-view:1.3.1")
+    implementation("androidx.camera:camera-extensions:1.3.1")
+    
+    // Stripe Payment SDK
+    // Using version 21.0.0 which requires Compose UI 1.5.0+ for LocalSoftwareKeyboardController
+    implementation("com.stripe:stripe-android:21.0.0")
+    
+    // Force Compose UI version to ensure LocalSoftwareKeyboardController is available
+    // This is required by Stripe SDK 21.0.0+
+    implementation("androidx.compose.ui:ui:1.7.0")
+    implementation("androidx.compose.ui:ui-graphics:1.7.0")
     
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.foundation)

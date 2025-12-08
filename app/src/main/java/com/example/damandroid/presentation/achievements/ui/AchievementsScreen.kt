@@ -99,6 +99,7 @@ import com.example.damandroid.presentation.achievements.viewmodel.AchievementsVi
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 
 @Composable
 fun AchievementsRoute(
@@ -262,7 +263,7 @@ private fun LegacyAchievementsContent(
                             ) {
                                 Text(text = "🏆", fontSize = 24.sp)
                                 Text(
-                                    text = "Achievements",
+                                    text = stringResource(com.example.damandroid.R.string.achievements_title),
                                     fontSize = 28.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = primaryText,
@@ -294,7 +295,7 @@ private fun LegacyAchievementsContent(
                             LegacyQuickStatCard(
                                 icon = Icons.Default.Star,
                                 value = overview.stats.totalBadges.toString(),
-                                label = "Badges",
+                                label = stringResource(com.example.damandroid.R.string.badges),
                                 iconColor = accentGold,
                                 primaryText = primaryText,
                                 mutedText = mutedText,
@@ -303,7 +304,7 @@ private fun LegacyAchievementsContent(
                             LegacyQuickStatCard(
                                 icon = Icons.Default.FlashOn,
                                 value = overview.stats.currentStreak.toString(),
-                                label = "Day Streak",
+                                label = stringResource(com.example.damandroid.R.string.day_streak),
                                 iconColor = accentPink,
                                 primaryText = primaryText,
                                 mutedText = mutedText,
@@ -312,7 +313,7 @@ private fun LegacyAchievementsContent(
                             LegacyQuickStatCard(
                                 icon = Icons.Default.TrendingUp,
                                 value = overview.stats.longestStreak.toString(),
-                                label = "Best Streak",
+                                label = stringResource(com.example.damandroid.R.string.best_streak),
                                 iconColor = accentBlue,
                                 primaryText = primaryText,
                                 mutedText = mutedText,
@@ -340,7 +341,7 @@ private fun LegacyAchievementsContent(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         LegacyTabChip(
-                            text = "Badges",
+                            text = stringResource(com.example.damandroid.R.string.badges),
                             selected = selectedTab == AchievementsTab.BADGES,
                             onClick = { onTabSelected(AchievementsTab.BADGES) },
                             selectedBrush = Brush.linearGradient(listOf(accentPurple, accentPink)),
@@ -349,7 +350,7 @@ private fun LegacyAchievementsContent(
                             modifier = Modifier.weight(1f)
                         )
                         LegacyTabChip(
-                            text = "Challenges",
+                            text = stringResource(com.example.damandroid.R.string.challenges),
                             selected = selectedTab == AchievementsTab.CHALLENGES,
                             onClick = { onTabSelected(AchievementsTab.CHALLENGES) },
                             selectedBrush = Brush.linearGradient(listOf(accentPurple, accentPink)),
@@ -358,7 +359,7 @@ private fun LegacyAchievementsContent(
                             modifier = Modifier.weight(1f)
                         )
                         LegacyTabChip(
-                            text = "Leaderboard",
+                            text = stringResource(com.example.damandroid.R.string.leaderboard),
                             selected = selectedTab == AchievementsTab.LEADERBOARD,
                             onClick = { onTabSelected(AchievementsTab.LEADERBOARD) },
                             selectedBrush = Brush.linearGradient(listOf(accentPurple, accentPink)),
@@ -487,7 +488,7 @@ private fun ErrorState(
             Text(text = message, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(onClick = onRetry) {
-                Text(text = "Retry")
+                Text(text = stringResource(com.example.damandroid.R.string.retry))
             }
         }
     }
@@ -524,11 +525,11 @@ private fun LegacyLevelCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "Your Level", fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
-                    Text(text = "Level ${stats.level}", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(text = stringResource(com.example.damandroid.R.string.your_level), fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
+                    Text(text = stringResource(com.example.damandroid.R.string.level_format, stats.level), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "XP Progress", fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
+                    Text(text = stringResource(com.example.damandroid.R.string.xp_progress), fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
                     Text(
                         text = "${stats.currentLevelXp} / ${stats.nextLevelXp}",
                         fontSize = 16.sp,
@@ -688,11 +689,11 @@ private fun LegacyBadgeCard(
             }
             Text(text = badge.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = primaryText, textAlign = TextAlign.Center)
             Text(text = badge.description, fontSize = 12.sp, color = mutedText, textAlign = TextAlign.Center)
-            Text(text = "Category: ${badge.category}", fontSize = 11.sp, color = secondaryText)
+            Text(text = stringResource(com.example.damandroid.R.string.category_format, badge.category), fontSize = 11.sp, color = secondaryText)
 
             if (badge.unlocked) {
                 badge.unlockedDate?.let {
-                    Text(text = "Unlocked on $it", fontSize = 11.sp, color = mutedText)
+                    Text(text = stringResource(com.example.damandroid.R.string.unlocked_on, it), fontSize = 11.sp, color = mutedText)
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -867,7 +868,7 @@ private fun LegacyChallengeCard(
                                         tint = Color.White
                                     )
                                     Text(
-                                        text = "Terminé",
+                                        text = stringResource(com.example.damandroid.R.string.completed_fr),
                                         fontSize = 11.sp,
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold
@@ -875,7 +876,7 @@ private fun LegacyChallengeCard(
                                 }
                             }
                         }
-                        Text(text = "${challenge.progress}/${challenge.total}", fontSize = 12.sp, color = primaryText, fontWeight = FontWeight.Medium)
+                        Text(text = stringResource(com.example.damandroid.R.string.challenge_progress_simple, challenge.progress, challenge.total), fontSize = 12.sp, color = primaryText, fontWeight = FontWeight.Medium)
                     }
                 }
                 LinearProgressIndicator(
@@ -1360,12 +1361,12 @@ private fun LevelCard(
             ) {
                 Column {
                     Text(
-                        text = "Your Level",
+                        text = stringResource(com.example.damandroid.R.string.your_level),
                         fontSize = 12.sp,
                         color = palette.levelLabel
                     )
                     Text(
-                        text = "Level ${stats.level}",
+                        text = stringResource(com.example.damandroid.R.string.level_format, stats.level),
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = palette.levelValue
@@ -1373,7 +1374,7 @@ private fun LevelCard(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "XP Progress",
+                        text = stringResource(com.example.damandroid.R.string.xp_progress),
                         fontSize = 12.sp,
                         color = palette.levelLabel
                     )
@@ -1412,21 +1413,21 @@ private fun QuickStatsRow(
     ) {
         QuickStatCard(
             icon = Icons.Default.EmojiEvents,
-            label = "Badges",
+            label = stringResource(com.example.damandroid.R.string.badges),
             value = stats.totalBadges.toString(),
             palette = palette,
             modifier = Modifier.weight(1f)
         )
         QuickStatCard(
             icon = Icons.Default.Whatshot,
-            label = "Day Streak",
+            label = stringResource(com.example.damandroid.R.string.day_streak),
             value = stats.currentStreak.toString(),
             palette = palette,
             modifier = Modifier.weight(1f)
         )
         QuickStatCard(
             icon = Icons.Default.TrendingUp,
-            label = "Best Streak",
+            label = stringResource(com.example.damandroid.R.string.best_streak),
             value = stats.longestStreak.toString(),
             palette = palette,
             modifier = Modifier.weight(1f)
@@ -1498,14 +1499,14 @@ private fun AchievementsTabs(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             TabButton(
-                text = "Badges",
+                text = stringResource(com.example.damandroid.R.string.badges),
                 selected = selectedTab == AchievementsTab.BADGES,
                 onClick = { onTabSelected(AchievementsTab.BADGES) },
                 palette = palette,
                 modifier = Modifier.weight(1f)
             )
             TabButton(
-                text = "Challenges",
+                text = stringResource(com.example.damandroid.R.string.challenges),
                 selected = selectedTab == AchievementsTab.CHALLENGES,
                 onClick = { onTabSelected(AchievementsTab.CHALLENGES) },
                 palette = palette,
@@ -1652,7 +1653,7 @@ private fun BadgeCard(
                     trackColor = palette.progressTrack
                 )
                 Text(
-                    text = "${badge.progress} / ${badge.total}",
+                    text = stringResource(com.example.damandroid.R.string.progress_format, badge.progress, badge.total),
                     fontSize = 12.sp,
                     color = palette.secondaryText
                 )
@@ -1666,7 +1667,7 @@ private fun BadgeStatusChip(
     unlocked: Boolean,
     palette: AchievementsPalette
 ) {
-    val label = if (unlocked) "Unlocked" else "In progress"
+    val label = if (unlocked) stringResource(com.example.damandroid.R.string.unlocked) else stringResource(com.example.damandroid.R.string.in_progress)
     val color = if (unlocked) palette.success else palette.warning
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -1883,7 +1884,7 @@ private fun ChallengeCard(
                                     tint = palette.success
                                 )
                                 Text(
-                                    text = "Terminé",
+                                    text = stringResource(com.example.damandroid.R.string.completed_fr),
                                     fontSize = 12.sp,
                                     color = palette.success,
                                     fontWeight = FontWeight.Bold
@@ -1896,7 +1897,7 @@ private fun ChallengeCard(
                         ((challenge.progress.toFloat() / challenge.total.toFloat()) * 100).toInt()
                     } else 0
                     Text(
-                        text = "${challenge.progress} / ${challenge.total} (${progressPercentage}%)",
+                        text = stringResource(com.example.damandroid.R.string.challenge_progress_format, challenge.progress, challenge.total, progressPercentage),
                         fontSize = 12.sp,
                         color = palette.secondaryText,
                         fontWeight = if (progressPercentage >= 80) FontWeight.Bold else FontWeight.Normal
@@ -2081,7 +2082,7 @@ private fun BadgesContent(
         is UiState.Idle -> {
             scope.item {
                 Text(
-                    text = "Chargement...",
+                    text = stringResource(com.example.damandroid.R.string.loading_dots),
                     modifier = Modifier.padding(16.dp),
                     color = palette.primaryText
                 )
@@ -2256,7 +2257,7 @@ private fun ChallengesContent(
         is UiState.Idle -> {
             scope.item {
                 Text(
-                    text = "Chargement...",
+                    text = stringResource(com.example.damandroid.R.string.loading_dots),
                     modifier = Modifier.padding(16.dp),
                     color = palette.primaryText
                 )
@@ -2425,7 +2426,7 @@ private fun LeaderboardContentNew(
         is UiState.Idle -> {
             scope.item {
                 Text(
-                    text = "Chargement...",
+                    text = stringResource(com.example.damandroid.R.string.loading_dots),
                     modifier = Modifier.padding(16.dp),
                     color = palette.primaryText
                 )
@@ -2459,7 +2460,7 @@ private fun CurrentUserPositionCard(
         ) {
             Column {
                 Text(
-                    text = "Ta position",
+                    text = stringResource(com.example.damandroid.R.string.your_position),
                     fontSize = 12.sp,
                     color = palette.secondaryText
                 )
@@ -2520,13 +2521,13 @@ private fun PaginationControls(
         ) {
             Icon(
                 imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Page précédente",
+                contentDescription = stringResource(com.example.damandroid.R.string.previous_page),
                 tint = if (currentPage > 1) palette.primaryText else palette.secondaryText.copy(alpha = 0.5f)
             )
         }
         
         Text(
-            text = "Page $currentPage / $totalPages",
+            text = stringResource(com.example.damandroid.R.string.page_format, currentPage, totalPages),
             modifier = Modifier.padding(horizontal = 16.dp),
             fontSize = 14.sp,
             color = palette.primaryText
@@ -2538,7 +2539,7 @@ private fun PaginationControls(
         ) {
             Icon(
                 imageVector = Icons.Default.ArrowForward,
-                contentDescription = "Page suivante",
+                contentDescription = stringResource(com.example.damandroid.R.string.next_page),
                 tint = if (currentPage < totalPages) palette.primaryText else palette.secondaryText.copy(alpha = 0.5f)
             )
         }

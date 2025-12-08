@@ -1,9 +1,490 @@
 <resources>
-    <string name="app_name">DamAndroid</string>
+    <string name="app_name">Nexo Sports</string>
     
-    <!-- Facebook App ID - Replace with your Facebook App ID from Facebook Developers Console -->
+    <!-- Language Selection -->
+    <string name="language_settings">Language Settings</string>
+    <string name="select_language">Select Language</string>
+    <string name="language_french">French</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">Arabic</string>
+    <string name="language_changed">Language changed successfully</string>
+    <string name="restart_required">Please restart the application to apply changes</string>
+    <string name="change_language_to">Change language to %1$s?</string>
+    
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="loading">Loading…</string>
+    <string name="error">Error</string>
+    <string name="success">Success</string>
+    
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="account_settings">Account Settings</string>
+    <string name="privacy_settings">Privacy Settings</string>
+    <string name="notification_settings">Notification Settings</string>
+    <string name="app_info">App Information</string>
+    
+    <!-- Authentication -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="sign_in_continue">Sign in to continue your fitness journey</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="remember_me">Remember me</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="continue_with_facebook">Continue with Facebook</string>
+    <string name="dont_have_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="or">or</string>
+    
+    <!-- Navigation -->
+    <string name="home">Home</string>
+    <string name="sessions">Sessions</string>
+    <string name="chat">Chat</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="profile">Profile</string>
+    <string name="ai_coach">AI Coach</string>
+    
+    <!-- Settings Sections -->
+    <string name="premium">Premium</string>
+    <string name="premium_subscription">Premium Subscription</string>
+    <string name="upgrade_your_plan">Upgrade your plan</string>
+    <string name="appearance">Appearance</string>
+    <string name="night_mode">Night Mode</string>
+    <string name="language">Language</string>
+    <string name="account">Account</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="change_password">Change Password</string>
+    <string name="get_verified">Get verified</string>
+    <string name="unlock_verified_badge">Unlock the verified badge to build trust with other athletes</string>
+    <string name="apply_now">Apply now</string>
+    <string name="verification_pending">Verification pending</string>
+    <string name="verification_pending_description">Your application is under review. We\'ll notify you once it\'s approved.</string>
+    <string name="view_status">View status</string>
+    <string name="youre_verified">You\'re verified</string>
+    <string name="youre_verified_description">Your profile is verified. Thanks for being a trusted member!</string>
+    <string name="verified">Verified</string>
+    <string name="verification_declined">Verification declined</string>
+    <string name="verification_declined_description">We couldn\'t verify your profile this time. You can review and apply again.</string>
+    <string name="apply_again">Apply again</string>
+    
+    <!-- Home Feed -->
+    <string name="search_activities">Search activities…</string>
+    <string name="filter">Filter</string>
+    <string name="ai_matchmaker">AI Matchmaker</string>
+    <string name="quick_match">Quick Match</string>
+    <string name="explore_more">Explore More</string>
+    <string name="browse_sports_discover">Browse sports &amp; discover new people</string>
+    <string name="individual">Individual</string>
+    <string name="coach">Coach</string>
+    <string name="mine">Mine</string>
+    <string name="near_you">Near You</string>
+    <string name="white_label_check">✓ White Label</string>
+    <string name="platinum">Platinum</string>
+    <string name="gold">Gold</string>
+    <string name="chat_now">Chat Now</string>
+    <string name="completed">Completed</string>
+    <string name="details">Details</string>
+    <string name="filters">Filters</string>
+    <string name="customize_search_preferences">Customize your activity search preferences</string>
+    <string name="sport_type_filter">Sport Type</string>
+    <string name="distance_miles">Distance: %1$d miles</string>
+    <string name="join">Join</string>
+    <string name="spots_remaining">spots remaining</string>
+    <string name="join_group">Join group?</string>
+    <string name="join_group_message">Do you want to join the chat group for \"%1$s\"?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    
+    <!-- Profile -->
+    <string name="no_description">No description</string>
+    <string name="rating">Rating</string>
+    <string name="hosted">Hosted</string>
+    <string name="joined">Joined</string>
+    <string name="coach_dashboard">Coach Dashboard</string>
+    <string name="manage_events_track">Manage events &amp; track earnings</string>
+    <string name="view_badges_rewards">View badges &amp; rewards</string>
+    <string name="medals">Medals</string>
+    <string name="activities">Activities</string>
+    <string name="about">About</string>
+    <string name="recent_activities">Recent Activities</string>
+    <string name="no_activities_yet">No activities yet. Join or host a session to see it here.</string>
+    <string name="keep_participating">Keep participating to earn your first medal!</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_message">Sign out of your account</string>
+    
+    <!-- Event Details -->
+    <string name="about_this_session">About this session</string>
+    <string name="what_to_bring">What to bring</string>
+    <string name="participants">Participants</string>
+    <string name="total">Total</string>
+    <string name="free">Free</string>
+    <string name="book_now">Book Now</string>
+    <string name="hosted_by_verified_coach">Hosted by Verified Coach</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
+    <string name="location">Location</string>
+    <string name="price">Price</string>
+    <string name="nearby">Nearby</string>
+    <string name="availability">Availability</string>
+    <string name="view_profile">View Profile</string>
+    <string name="message">Message</string>
+    <string name="no_participants_yet">No participants yet</string>
+    
+    <!-- Settings Additional -->
+    <string name="retry">Retry</string>
+    <string name="log_out">Log out</string>
+    <string name="profile_settings">Profile &amp; Settings</string>
+    <string name="settings_unavailable">Settings unavailable</string>
+    <string name="ai_preferences">AI Preferences</string>
+    <string name="privacy">Privacy</string>
+    <string name="notifications">Notifications</string>
+    <string name="app_info_title">App Info</string>
+    <string name="running">Running</string>
+    <string name="swimming">Swimming</string>
+    <string name="hiking">Hiking</string>
+    <string name="cycling">Cycling</string>
+    <string name="beginner">Beginner</string>
+    <string name="intermediate">Intermediate</string>
+    <string name="advanced">Advanced</string>
+    
+    <!-- Authentication Additional -->
+    <string name="verify_your_email">Verify your email</string>
+    <string name="verification_email_sent">We sent a verification link to %1$s. Please verify to continue.</string>
+    <string name="resend_verification_email">Resend verification email</string>
+    <string name="enter_email_first">Enter your email first</string>
+    <string name="fill_all_fields">Please fill in all fields</string>
+    <string name="enter_password">Enter your password</string>
+    
+    <!-- Sign Up -->
+    <string name="create_account">Create Account</string>
+    <string name="join_our_community">Join our fitness community</string>
+    <string name="name">Name</string>
+    <string name="full_name">Full Name</string>
+    <string name="location_state_province">Location (State/Province)</string>
+    <string name="enter_location">Enter your (State/Province)</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="create_password">Create a password</string>
+    <string name="confirm_your_password">Confirm your password</string>
+    <string name="accept_terms">I accept the Terms &amp; Conditions</string>
+    <string name="accept_terms_error">Please accept the terms and conditions</string>
+    <string name="already_have_account">Already have an account?</string>
+    <string name="sign_in_link">Sign In</string>
+    <string name="or_sign_up_with">or sign up with</string>
+    <string name="passwords_not_match">Passwords do not match</string>
+    <string name="password_too_short">Password must be at least 6 characters long</string>
+    
+    <!-- Reset Password -->
+    <string name="reset_password">Reset Password</string>
+    <string name="reset_password_description">Enter your email address and we\'ll send you a link to reset your password</string>
+    <string name="email_address">Email Address</string>
+    <string name="enter_email_address">Please enter your email address</string>
+    <string name="send_reset_link">Send Reset Link</string>
+    <string name="check_your_email">Check Your Email</string>
+    <string name="password_reset_sent">We\'ve sent a password reset link to</string>
+    <string name="click_link_reset">Click the link in the email to reset your password. If you don\'t see the email, check your spam folder.</string>
+    <string name="back_to_sign_in">Back to Sign In</string>
+    <string name="remember_password">Remember your password?</string>
+    <string name="didnt_receive_email">Didn\'t receive the email? Send again</string>
+    
+    <!-- White Label -->
+    <string name="change">Change</string>
+    <string name="upload_logo">Upload Logo</string>
+    <string name="primary_color">Primary</string>
+    <string name="secondary_color">Secondary</string>
+    <string name="accent_color">Accent</string>
+    <string name="confirm">Confirm</string>
+    <string name="gallery">Gallery</string>
+    <string name="photo">Photo</string>
+    <string name="uploading">Uploading…</string>
+    <string name="colors">Colors</string>
+    <string name="select_font">Select a font</string>
+    <string name="company_name">Company name</string>
+    <string name="contact_email">Contact email</string>
+    <string name="footer_text">Footer text (optional)</string>
+    <string name="preview">Preview</string>
+    <string name="save_button">Save</string>
+    <string name="error_title">Error</string>
+    <string name="success_title">Success</string>
+    <string name="choose_color">Choose %1$s</string>
+    <string name="color_primary">Primary Color</string>
+    <string name="color_secondary">Secondary Color</string>
+    <string name="color_accent">Accent Color</string>
+    <string name="preview_text">Preview</string>
+    <string name="file_formats">PNG, JPG, SVG (max 5MB)</string>
+    
+    <!-- AI Coach -->
+    <string name="sync_fitness_required">Fitness Synchronization Required</string>
+    <string name="connect_strava">Connect Strava</string>
+    <string name="permissions_granted_check">I\'ve granted permissions - Check</string>
+    <string name="keep_going">Keep going! You\'re doing great! 💪</string>
+    <string name="this_week">This Week</string>
+    <string name="workouts">Workouts</string>
+    <string name="calories">Calories</string>
+    <string name="minutes">Minutes</string>
+    <string name="weekly_goal">Weekly goal</string>
+    <string name="loading_weather">Loading weather…</string>
+    <string name="fetching_location">Fetching your location…</string>
+    <string name="weather_unavailable">Weather unavailable</string>
+    <string name="enable_location_weather">Enable location to see weather</string>
+    <string name="progress">Progress</string>
+    <string name="reward">Reward: %1$s</string>
+    <string name="start_challenge">Start Challenge</string>
+    <string name="find_partner">Find Partner</string>
+    <string name="personalized_for_you">Personalized for you</string>
+    <string name="based_on_activity">Based on your activity history and preferences</string>
+    <string name="join_now">Join Now</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="workout_video_library">Workout Video Library</string>
+    <string name="watch_tutorials">Watch expert-led tutorials and form guides</string>
+    <string name="no_videos_available">No videos available at the moment</string>
+    <string name="perfect_weather_training">Perfect weather for training!</string>
+    <string name="weather_today">Today\'s weather</string>
+    
+    <!-- Chat -->
+    <string name="type_message">Type a message…</string>
+    <string name="profile_details">Profile Details</string>
+    <string name="view_participants">View Participants</string>
+    <string name="leave_group">Leave Group</string>
+    
+    <!-- Premium -->
+    <string name="choose_your_plan">Choose Your Plan</string>
+    <string name="premium_plans">Premium Plans</string>
+    <string name="unlock_potential">Unlock Your Potential</string>
+    <string name="unlimited_activities">Create unlimited activities and grow your coaching business</string>
+    <string name="current_plan">Current Plan</string>
+    <string name="current_plan_type">Current: %1$s</string>
+    <string name="activities_this_month">Activities this month: %1$s</string>
+    <string name="free_activities_remaining">Free activities remaining: %1$d</string>
+    <string name="popular">POPULAR</string>
+    <string name="advanced_analytics">Advanced Analytics</string>
+    <string name="priority_support">Priority Support</string>
+    <string name="custom_branding">Custom Branding</string>
+    <string name="featured_listing">Featured Listing</string>
+    <string name="white_label_solution">White Label Solution</string>
+    <string name="configure_white_label">Configure White Label</string>
+    <string name="why_choose_premium">Why Choose Premium?</string>
+    <string name="analytics">Analytics</string>
+    <string name="billing">Billing</string>
+    <string name="subscription_activated">Your subscription has been activated successfully!</string>
+    <string name="payment_form_error">Error displaying payment form</string>
+    
+    <!-- AI Matchmaker -->
+    <string name="connect">Connect</string>
+    <string name="join_activity">Join Activity</string>
+    <string name="hi_im_ai_matchmaker">Hi! I\'m your AI matchmaker. I can help you find the perfect sport partners or activities. What would you like to do today?</string>
+    <string name="find_running_partner">Find a running partner</string>
+    <string name="join_group_activity">Join a group activity</string>
+    <string name="discover_new_sports">Discover new sports</string>
+    
+    <!-- AI Suggestions -->
+    <string name="ai_powered_recommendations">AI-powered recommendations</string>
+    <string name="personalized_for_you_short">Personalized For You</string>
+    <string name="based_on_activity_preferences">Based on your activity &amp; preferences</string>
+    <string name="cardio">Cardio</string>
+    <string name="morning_sessions">Morning sessions</string>
+    <string name="outdoor">Outdoor</string>
+    <string name="why_these_activities">Why these activities?</string>
+    <string name="selected_activities_matching">We\'ve selected activities matching your skill level, preferred sports, and typical schedule. These are nearby and have availability.</string>
+    <string name="ai_pick">AI Pick</string>
+    <string name="location_permission_required">Location permission required</string>
+    <string name="location_permission_message">To display your position and nearby activities, we need your location permission.</string>
+    <string name="allow">Allow</string>
+    <string name="map">Map</string>
+    <string name="list">List</string>
+    
+    <!-- Create Activity -->
+    <string name="create_activity">Create Activity</string>
+    <string name="activity_title">Activity Title *</string>
+    <string name="activity_title_example">e.g., Morning run at the park</string>
+    <string name="description">Description</string>
+    <string name="tell_participants_expect">Tell participants what to expect…</string>
+    <string name="enter_address_venue">Enter address or venue name</string>
+    <string name="select_date">Select date</string>
+    <string name="select_time">Select time</string>
+    <string name="select_sport">Select a sport</string>
+    <string name="pick_from_map">Pick from Map</string>
+    <string name="max_20">Max 20</string>
+    <string name="select_level">Select level</string>
+    <string name="select_visibility">Select visibility</string>
+    <string name="pick_location_map">Pick Location on Map</string>
+    <string name="tap_map_select_location">Tap anywhere on the map to select your location</string>
+    <string name="selected_location">Selected Location</string>
+    <string name="fetching_address">Fetching address…</string>
+    <string name="coordinates">Coordinates: %1$s, %2$s</string>
+    <string name="confirm_location">Confirm Location</string>
+    <string name="sport_type">Sport Type *</string>
+    <string name="skill_level">Skill Level</string>
+    <string name="visibility">Visibility</string>
+    <string name="location_star">Location *</string>
+    <string name="date_star">Date *</string>
+    <string name="time_star">Time *</string>
+    
+    <!-- Facebook App ID -->
     <string name="facebook_app_id">1890262184922204</string>
-    <!-- Facebook Client Token - Replace with your Facebook Client Token from Facebook Developers Console -->
     <string name="facebook_client_token">e9775fbaefb3dd9d97907864d6c63045</string>
     
+    <!-- Create Session -->
+    <string name="usd">USD</string>
+    <string name="unknown_location">Unknown Location</string>
+    <string name="zoom_in">Zoom In</string>
+    <string name="zoom_out">Zoom Out</string>
+    <string name="new_chat">New Chat</string>
+    <string name="no_conversations_yet">No conversations yet</string>
+    <string name="start_new_chat_message">Start a new chat or join an activity to make connections.</string>
+    
+    <!-- Achievements -->
+    <string name="achievements_title">Achievements</string>
+    <string name="level_format">Level %1$d</string>
+    <string name="category_format">Category: %1$s</string>
+    <string name="unlocked_on">Unlocked on %1$s</string>
+    <string name="progress_format">%1$d/%2$d progress</string>
+    <string name="unlocked">Unlocked</string>
+    <string name="in_progress">In progress</string>
+    <string name="challenge_progress_format">%1$d / %2$d (%3$d%%)</string>
+    <string name="challenge_progress_simple">%1$d / %2$d</string>
+    <string name="completed_fr">Terminé</string>
+    <string name="your_position">Your position</string>
+    <string name="page_format">Page %1$d / %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="loading_dots">Chargement…</string>
+    
+    <!-- Coach Dashboard -->
+    <string name="total_earnings">Total Earnings</string>
+    <string name="income">Income</string>
+    <string name="feedback">Feedback</string>
+    <string name="days_with_earnings">Days with earnings</string>
+    <string name="total_earnings_format">Total: $%1$d</string>
+    <string name="average_rating_from_events">Average Rating from %1$d events</string>
+    <string name="no_reviews_yet">No reviews yet</string>
+    <string name="view_details">View details</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="withdraw">Withdraw</string>
+    <string name="withdraw_funds">Withdraw Funds</string>
+    <string name="withdraw_amount">Withdraw Amount</string>
+    <string name="enter_amount">Enter amount</string>
+    <string name="available_balance">Available Balance: $%1$.2f</string>
+    <string name="withdraw_all">Withdraw All</string>
+    <string name="minimum_withdraw">Minimum withdrawal: $%1$.2f</string>
+    <string name="withdraw_success">Withdrawal request submitted successfully</string>
+    <string name="withdraw_error">Failed to process withdrawal request</string>
+    <string name="insufficient_balance">Insufficient balance</string>
+    <string name="invalid_amount">Invalid amount</string>
+    <string name="withdraw_processing">Your withdrawal request is being processed</string>
+    <string name="bank_account">Bank Account</string>
+    <string name="add_bank_account">Add Bank Account</string>
+    <string name="enter_bank_account">Enter bank account number</string>
+    <string name="bank_account_min_length">Bank account must be at least 10 characters</string>
+    
+    <!-- Stripe Publishable Key -->
+    <string name="stripe_publishable_key">pk_test_51SYaif56MHhsen2TYcMDg9VElyxzT8UsB8kWKaPrgxKwprD0tJIFe05w8GAVwNjOVD1cQBA0jfuqKPBEtylYqTBn00EdT2Q2ta</string>
+    
+    <!-- Settings Labels -->
+    <string name="ai_suggestions">AI Suggestions</string>
+    <string name="motivation_tips">Motivation Tips</string>
+    <string name="coach_recommendations">Coach Recommendations</string>
+    <string name="smart_notifications">Smart Notifications</string>
+    <string name="public_profile">Public Profile</string>
+    <string name="show_location">Show Location</string>
+    <string name="blocked_users">Blocked Users</string>
+    <string name="push_notifications">Push Notifications</string>
+    <string name="email_notifications">Email Notifications</string>
+    <string name="notification_sound">Sound</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="contact_support">Contact Support</string>
+    <string name="about_app">About</string>
+    
+    <!-- Create Session -->
+    <string name="create_session">Create Session</string>
+    <string name="session_title">Session Title *</string>
+    <string name="session_title_example">e.g., Evening strength session</string>
+    <string name="price_per_session">Price per Session *</string>
+    <string name="price_example">e.g., 20</string>
+    <string name="start_session">Start Session</string>
+    <string name="end_session">End Session</string>
+    <string name="max_participants">Max participants: %1$d</string>
+    
+    <!-- Messages -->
+    <string name="messages">Messages</string>
+    <string name="search_conversations">Search conversations…</string>
+    
+    <!-- Achievements -->
+    <string name="achievements">Achievements</string>
+    <string name="xp_progress">XP Progress</string>
+    <string name="your_level">Your Level</string>
+    <string name="best_streak">Best Streak</string>
+    <string name="day_streak">Day Streak</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="challenges">Challenges</string>
+    <string name="badges">Badges</string>
+    <string name="category_activity">Category: activity</string>
+    <string name="unlocked_on_format">Unlocked on %1$s</string>
+    
+    <!-- Profile -->
+    <string name="interests">Interests</string>
+    <string name="skill_levels">Skill Levels</string>
+    
+    <!-- Notifications -->
+    <string name="no_notifications">No notifications</string>
+    <string name="no_notifications_description">We\'ll notify you when something happens</string>
+    <string name="no_notifications_available">No notifications available</string>
+    <string name="like_back">Like Back</string>
+    <string name="welcome">Welcome</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="rate">Rate</string>
+    
+    <!-- Discover -->
+    <string name="discover">Discover</string>
+    <string name="search_sports_people_places">Search sports, people, or places…</string>
+    <string name="verified_coaches">Verified Coaches</string>
+    <string name="certified_triathlon_coach">Certified Triathlon Coach</string>
+    <string name="reviews">reviews</string>
+    <string name="browse_by_sport">Browse by Sport</string>
+    <string name="trending_near_you">Trending Near You</string>
+    <string name="spots">spots</string>
+    <string name="no_categories_match">No categories match your search</string>
+    <string name="no_activities_match">No activities match your search</string>
+    <string name="no_data_available">No data available</string>
+    <string name="follow">Follow</string>
+    <string name="active_now">Active Now</string>
+    <string name="no_active_users_match">No active users match your search</string>
+    
+    <!-- Quick Match -->
+    <string name="favorite_sports">Favorite Sports</string>
+    <string name="unknown">Unknown</string>
+    <string name="fitness_enthusiast">Fitness enthusiast and outdoor adventurer</string>
+    <string name="see_more_profiles">See More Profiles</string>
+    <string name="back_to_home">Back to Home</string>
+    <string name="like">LIKE</string>
+    <string name="nope">NOPE</string>
+    
+    <!-- Face Recognition -->
+    <string name="face_recognition">Face Recognition</string>
+    <string name="enable_face_recognition">Enable Face Recognition</string>
+    <string name="face_recognition_description">Use your face to unlock your account</string>
+    <string name="register_face">Register Face</string>
+    <string name="face_login">Face Login</string>
+    <string name="connect_with_face">Connect with Face Recognition</string>
+    <string name="see_your_face_open_account">See your face to open your account</string>
+    <string name="camera_permission_required">Camera Permission Required</string>
+    <string name="camera_permission_description">We need camera access to detect your face</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="position_face_center">Position your face in the center</string>
+    <string name="look_at_camera">Look at the camera</string>
+    <string name="face_registered_success">Face registered successfully!</string>
+    <string name="face_recognized_success">Face recognized! Logging in...</string>
+    <string name="face_not_recognized">Face not recognized. Please try again.</string>
+    <string name="no_face_registered">No face registered. Please register your face first in settings.</string>
 </resources>

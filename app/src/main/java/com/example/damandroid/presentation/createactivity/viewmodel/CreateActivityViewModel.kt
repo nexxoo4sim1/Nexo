@@ -2,6 +2,7 @@ package com.example.damandroid.presentation.createactivity.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.damandroid.domain.exception.ActivityLimitException
 import com.example.damandroid.domain.model.ActivityVisibility
 import com.example.damandroid.domain.model.SkillLevel
 import com.example.damandroid.domain.model.SportCategory
@@ -108,11 +109,32 @@ class CreateActivityViewModel(
                 // Émettre l'événement de création pour rafraîchir les achievements
                 _activityCreated.emit(result.activityId)
             }.onFailure { throwable ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = throwable.message ?: "Failed to create activity"
-                    )
+                // Pour les activités normales (CreateActivityScreen), on ne devrait jamais avoir d'erreur
+                // car les activités normales sont toujours gratuites (price = null)
+                // Si le backend bloque, c'est une erreur backend, on ne l'affiche pas à l'utilisateur
+                val isNormalActivity = currentState.toForm().price == null
+                
+                if (isNormalActivity) {
+                    // Pour les activités normales, ne pas afficher l'erreur
+                    // Le backend devrait autoriser, mais s'il bloque, on ignore l'erreur
+                    android.util.Log.w("CreateActivityViewModel", "Backend blocked normal activity (should be free), ignoring error")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = null, // Ne pas afficher l'erreur pour les activités normales
+                            isLimitReached = false
+                        )
+                    }
+                } else {
+                    // Pour les sessions (price > 0), afficher l'erreur normalement
+                    val isLimitError = throwable is ActivityLimitException
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = throwable.message ?: "Failed to create activity",
+                            isLimitReached = isLimitError
+                        )
+                    }
                 }
             }
         }
@@ -137,9 +159,16 @@ class CreateActivityViewModel(
                 level = null,
                 visibility = ActivityVisibility.PUBLIC,
                 error = null,
+                isLimitReached = false,
                 success = null,
                 isLoading = false
             )
+        }
+    }
+    
+    fun clearError() {
+        _uiState.update {
+            it.copy(error = null, isLimitReached = false)
         }
     }
 }

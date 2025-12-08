@@ -132,6 +132,9 @@ class ProfileRemoteDataSourceImpl(
 
         android.util.Log.d("ProfileRemoteDataSource", "Creating UserProfileDto with: activities=${realActivities?.size}, medals=${realMedals?.size}")
         
+        // Extraire les données de vérification coach depuis MongoDB pour les retourner
+        // La sauvegarde dans le store local sera faite dans MainActivity
+        
         return networkProfile.toDomainProfile(
             calculatedSessionsHosted = calculatedSessionsHosted,
             calculatedSessionsJoined = calculatedSessionsJoined,
@@ -309,6 +312,34 @@ class ProfileRemoteDataSourceImpl(
         return updated.toDomainProfile()
     }
 
+    override suspend fun updateCoachVerificationStatus(
+        userId: String,
+        isCoachVerified: Boolean,
+        coachName: String,
+        confidenceScore: Double,
+        verificationReasons: List<String>
+    ) {
+        val token = UserSession.token
+            ?: throw IllegalStateException("Cannot update coach verification status without authentication token")
+        
+        val request = com.example.damandroid.api.CoachVerificationStatusDto(
+            isCoachVerified = isCoachVerified,
+            coachName = coachName,
+            confidenceScore = confidenceScore,
+            verificationReasons = verificationReasons
+        )
+        
+        val response = userApiService.updateCoachVerificationStatus(
+            bearerToken = "Bearer $token",
+            userId = userId,
+            body = request
+        )
+        
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
+    }
+    
     override suspend fun changePassword(
         userId: String,
         request: ChangePasswordRequestDto
@@ -337,11 +368,20 @@ class ProfileRemoteDataSourceImpl(
         realMedals: List<ProfileMedalDto>? = null
     ): UserProfileDto {
         val sessionUser = UserSession.user
+        
+        // ✅ Helper function pour nettoyer les valeurs null/JsonNull
+        fun String?.cleanValue(): String? = this?.takeIf { 
+            it.isNotBlank() && it != "null" && it != "JsonNull" 
+        }
+        
         // Utiliser userId si fourni, sinon utiliser les valeurs du profil, sinon sessionUser
         val resolvedId = this?.id ?: this?._id ?: userId ?: sessionUser?.id ?: "user_123"
-        val resolvedName = this?.name ?: sessionUser?.name ?: "Alex Thompson"
-        val resolvedLocation = this?.location ?: sessionUser?.location ?: "Los Angeles, CA"
-        val resolvedBio = this?.about ?: "Fitness enthusiast and outdoor adventurer"
+        val resolvedName = (this?.name?.cleanValue() ?: sessionUser?.name?.cleanValue()) 
+            ?: "Utilisateur"
+        val resolvedLocation = (this?.location?.cleanValue() ?: sessionUser?.location?.cleanValue()) 
+            ?: "Localisation non spécifiée"
+        val resolvedBio = this?.about?.cleanValue() 
+            ?: "Aucune description"
         val resolvedSports = this?.sportsInterests.takeUnless { it.isNullOrEmpty() }
             ?: listOf("Running", "Swimming", "Hiking", "Cycling")
 

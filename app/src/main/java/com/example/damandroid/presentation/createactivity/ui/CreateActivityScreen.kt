@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -76,6 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import android.util.Log
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -99,6 +101,7 @@ import com.example.damandroid.presentation.achievements.NotificationDisplayStore
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 import com.example.damandroid.api.RetrofitClient
 import com.example.damandroid.api.CityLocation
 import kotlinx.coroutines.Job
@@ -118,6 +121,7 @@ fun CreateActivityRoute(
     achievementsViewModel: com.example.damandroid.presentation.achievements.viewmodel.AchievementsViewModel? = null,
     onBack: () -> Unit,
     onSuccess: () -> Unit = {},
+    onPremium: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -127,7 +131,11 @@ fun CreateActivityRoute(
     DisposableEffect(Unit) {
         // Réinitialiser success immédiatement pour éviter le déclenchement prématuré
         // Cela garantit que success est null avant que LaunchedEffect(uiState.success) ne se déclenche
-        viewModel.resetForm()
+        // Ne pas réinitialiser si une erreur est déjà présente (pour permettre l'affichage de l'ErrorState)
+        val currentState = viewModel.uiState.value
+        if (currentState.error == null) {
+            viewModel.resetForm()
+        }
         onDispose {
             // Optionnel : réinitialiser aussi à la sortie pour être sûr
         }
@@ -250,6 +258,8 @@ fun CreateActivityRoute(
         onSkillLevelChange = viewModel::onLevelSelected,
         onVisibilityChange = viewModel::onVisibilitySelected,
         onSubmit = viewModel::onSubmit,
+        onPremium = onPremium,
+        onClearError = { viewModel.clearError() },
         modifier = modifier
     )
 }
@@ -268,11 +278,35 @@ fun CreateActivityScreen(
     onSkillLevelChange: (SkillLevel) -> Unit,
     onVisibilityChange: (ActivityVisibility) -> Unit,
     onSubmit: () -> Unit,
+    onPremium: (() -> Unit)? = null,
+    onClearError: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Debug: Log l'état actuel
+    LaunchedEffect(state.error, state.isLimitReached) {
+        if (state.error != null) {
+            android.util.Log.d("CreateActivityScreen", "⚠️ Error detected: ${state.error}, isLimitReached: ${state.isLimitReached}")
+        }
+    }
+    
+    // Prioriser l'affichage de l'erreur (même si isLoading est true pour éviter de masquer l'erreur)
     when {
+        state.error != null -> {
+            android.util.Log.d("CreateActivityScreen", "✅ Displaying ErrorState with message: ${state.error}, isLimitReached: ${state.isLimitReached}")
+            android.util.Log.d("CreateActivityScreen", "   onPremium callback: ${if (onPremium != null) "available" else "null"}")
+            ErrorState(
+                message = state.error,
+                isLimitReached = state.isLimitReached,
+                onPremium = onPremium,
+                onDismiss = { 
+                    android.util.Log.d("CreateActivityScreen", "❌ Error dismissed, clearing and going back")
+                    onClearError()
+                    onBack() 
+                },
+                modifier = modifier
+            )
+        }
         state.isLoading -> LoadingState(modifier)
-        state.error != null -> ErrorState(state.error, modifier)
         else -> ContentState(state, onBack, onTitleChange, onDescriptionChange, onLocationChange, onDateChange, onTimeChange, onParticipantsChange, onSportSelected, onSkillLevelChange, onVisibilityChange, onSubmit, modifier)
     }
 }
@@ -285,9 +319,90 @@ private fun LoadingState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ErrorState(message: String, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = message, textAlign = TextAlign.Center)
+private fun ErrorState(
+    message: String,
+    isLimitReached: Boolean = false,
+    onPremium: (() -> Unit)? = null,
+    onDismiss: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    android.util.Log.d("ErrorState", "🎨 Rendering ErrorState: message=$message, isLimitReached=$isLimitReached, onPremium=${onPremium != null}")
+    val colors = rememberAppThemeColors(LocalThemeController.current.isDarkMode)
+    
+    // Background gradient
+    val backgroundBrush = if (colors.isDark) {
+        colors.backgroundGradient
+    } else {
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFFE8D5F2),
+                Color(0xFFFFE4F1),
+                Color(0xFFE5E5F0)
+            )
+        )
+    }
+    
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(backgroundBrush)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Error Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = colors.cardSurface
+                ),
+                border = BorderStroke(1.dp, colors.cardBorder)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = if (isLimitReached) Color(0xFFFFD700) else colors.danger,
+                        modifier = Modifier.size(64.dp)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = if (isLimitReached) "Limite Atteinte" else "Erreur",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.primaryText,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = message,
+                        fontSize = 16.sp,
+                        color = colors.mutedText,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    
+                    // Ne pas afficher le bouton Premium pour les activités normales
+                    // (Les activités normales sont toujours gratuites, pas de limite)
+                    // Le bouton Premium est seulement pour les sessions (CreateSessionScreen)
+                    
+                    Spacer(modifier = Modifier.height(16.dp))
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(com.example.damandroid.R.string.close), color = colors.primaryText)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -343,16 +458,16 @@ private fun ContentState(
                 ActivityTextField(
                     value = state.title,
                     onValueChange = onTitleChange,
-                    label = "Activity Title *",
-                    placeholder = "e.g., Morning run at the park",
+                    label = stringResource(com.example.damandroid.R.string.activity_title),
+                    placeholder = stringResource(com.example.damandroid.R.string.activity_title_example),
                     palette = palette
                 )
 
                 ActivityTextField(
                     value = state.description,
                     onValueChange = onDescriptionChange,
-                    label = "Description",
-                    placeholder = "Tell participants what to expect...",
+                    label = stringResource(com.example.damandroid.R.string.description),
+                    placeholder = stringResource(com.example.damandroid.R.string.tell_participants_expect),
                     palette = palette,
                     minLines = 4
                 )
@@ -360,8 +475,8 @@ private fun ContentState(
                 LocationFieldWithMapPicker(
                     value = state.location,
                     onValueChange = onLocationChange,
-                    label = "Location *",
-                    placeholder = "Enter address or venue name",
+                    label = stringResource(com.example.damandroid.R.string.location_star),
+                    placeholder = stringResource(com.example.damandroid.R.string.enter_address_venue),
                     palette = palette
                 )
 
@@ -369,16 +484,16 @@ private fun ContentState(
                     DatePickerField(
                         value = state.date,
                         onValueChange = onDateChange,
-                        label = "Date *",
-                        placeholder = "Select date",
+                        label = stringResource(com.example.damandroid.R.string.date_star),
+                        placeholder = stringResource(com.example.damandroid.R.string.select_date),
                         palette = palette,
                         modifier = Modifier.weight(1f)
                     )
                     TimePickerField(
                         value = state.time,
                         onValueChange = onTimeChange,
-                        label = "Time *",
-                        placeholder = "Select time",
+                        label = stringResource(com.example.damandroid.R.string.time_star),
+                        placeholder = stringResource(com.example.damandroid.R.string.select_time),
                         palette = palette,
                         modifier = Modifier.weight(1f)
                     )
@@ -435,7 +550,7 @@ private fun Header(onBack: () -> Unit, palette: CreatePalette) {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(imageVector = Icons.Default.ArrowBack, contentDescription = null, tint = palette.primaryText)
             }
-            Text(text = "Create Activity", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = palette.primaryText)
+            Text(text = stringResource(com.example.damandroid.R.string.create_activity), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = palette.primaryText)
         }
     }
 }
@@ -457,7 +572,7 @@ private fun SportSelector(
                 value = selectedSport?.name.orEmpty(),
                 onValueChange = {},
                 readOnly = true,
-                placeholder = { Text("Select a sport", color = palette.mutedText) },
+                placeholder = { Text(stringResource(com.example.damandroid.R.string.select_sport), color = palette.mutedText) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -558,7 +673,7 @@ private fun LocationFieldWithMapPicker(
                         tint = Color.White
                     )
                     Text(
-                        text = "Pick from Map",
+                        text = stringResource(com.example.damandroid.R.string.pick_from_map),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
@@ -596,7 +711,7 @@ private fun ParticipantsSection(participants: Int, onParticipantsChange: (Int) -
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = participants.toString(), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
             }
-            Text(text = "Max 20", fontSize = 12.sp, color = palette.mutedText)
+            Text(text = stringResource(com.example.damandroid.R.string.max_20), fontSize = 12.sp, color = palette.mutedText)
         }
         Slider(
             value = participants.toFloat(),
@@ -622,13 +737,13 @@ private fun LevelSelector(
     palette: CreatePalette
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FieldLabel("Skill Level", palette)
+        FieldLabel(stringResource(com.example.damandroid.R.string.skill_level), palette)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { onExpandedChange(!expanded) }) {
             OutlinedTextField(
                 value = selected?.displayName.orEmpty(),
                 onValueChange = {},
                 readOnly = true,
-                placeholder = { Text("Select level", color = palette.mutedText) },
+                placeholder = { Text(stringResource(com.example.damandroid.R.string.select_level), color = palette.mutedText) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -662,13 +777,13 @@ private fun VisibilitySelector(
     palette: CreatePalette
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FieldLabel("Visibility", palette)
+        FieldLabel(stringResource(com.example.damandroid.R.string.visibility), palette)
         ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { onExpandedChange(!expanded) }) {
             OutlinedTextField(
                 value = selected.label,
                 onValueChange = {},
                 readOnly = true,
-                placeholder = { Text("Select visibility", color = palette.mutedText) },
+                placeholder = { Text(stringResource(com.example.damandroid.R.string.select_visibility), color = palette.mutedText) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -709,7 +824,7 @@ private fun SubmitBar(onSubmit: () -> Unit, palette: CreatePalette) {
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = palette.accentPurple)
         ) {
-            Text(text = "Create Activity", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.iconOnAccent)
+            Text(text = stringResource(com.example.damandroid.R.string.create_activity), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.iconOnAccent)
         }
     }
 }
@@ -836,7 +951,7 @@ private fun DatePickerField(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = palette.accentPurple)
                 ) {
-                    Text("OK", color = palette.iconOnAccent)
+                    Text(stringResource(com.example.damandroid.R.string.ok), color = palette.iconOnAccent)
                 }
             },
             dismissButton = {
@@ -844,7 +959,7 @@ private fun DatePickerField(
                     onClick = { showDatePicker = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.primaryText)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(com.example.damandroid.R.string.cancel))
                 }
             }
         ) {
@@ -907,7 +1022,7 @@ private fun TimePickerField(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = palette.accentPurple)
                 ) {
-                    Text("OK", color = palette.iconOnAccent)
+                    Text(stringResource(com.example.damandroid.R.string.ok), color = palette.iconOnAccent)
                 }
             },
             dismissButton = {
@@ -915,7 +1030,7 @@ private fun TimePickerField(
                     onClick = { showTimePicker = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = palette.primaryText)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(com.example.damandroid.R.string.cancel))
                 }
             }
         ) {
@@ -997,13 +1112,13 @@ private fun MapLocationPickerDialog(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Pick Location on Map",
+                                text = stringResource(com.example.damandroid.R.string.pick_location_map),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = palette.primaryText
                             )
                             Text(
-                                text = "Tap anywhere on the map to select your location",
+                                text = stringResource(com.example.damandroid.R.string.tap_map_select_location),
                                 fontSize = 13.sp,
                                 color = palette.secondaryText,
                                 modifier = Modifier.padding(top = 2.dp)
@@ -1190,7 +1305,7 @@ private fun MapLocationPickerDialog(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = "Selected Location",
+                                        text = stringResource(com.example.damandroid.R.string.selected_location),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = palette.secondaryText
@@ -1206,7 +1321,7 @@ private fun MapLocationPickerDialog(
                                                 color = palette.accentPurple
                                             )
                                             Text(
-                                                text = "Fetching address...",
+                                                text = stringResource(com.example.damandroid.R.string.fetching_address),
                                                 fontSize = 16.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = palette.primaryText
@@ -1223,7 +1338,7 @@ private fun MapLocationPickerDialog(
                                     }
                                     
                                     Text(
-                                        text = "Coordinates: ${String.format("%.4f, %.4f", selectedLat!!, selectedLng!!)}",
+                                        text = stringResource(com.example.damandroid.R.string.coordinates, String.format("%.4f", selectedLat!!), String.format("%.4f", selectedLng!!)),
                                         fontSize = 12.sp,
                                         color = palette.secondaryText
                                     )
@@ -1251,7 +1366,7 @@ private fun MapLocationPickerDialog(
                             border = BorderStroke(1.dp, palette.glassBorder)
                         ) {
                             Text(
-                                text = "Cancel",
+                                text = stringResource(com.example.damandroid.R.string.cancel),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = palette.primaryText
@@ -1274,7 +1389,7 @@ private fun MapLocationPickerDialog(
                             enabled = selectedAddress != null && !isLoadingAddress
                         ) {
                             Text(
-                                text = "Confirm Location",
+                                text = stringResource(com.example.damandroid.R.string.confirm_location),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.White

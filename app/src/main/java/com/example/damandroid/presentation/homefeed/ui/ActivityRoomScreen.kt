@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WbSunny
@@ -98,6 +99,16 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.font.FontStyle
+import com.example.damandroid.api.ActivityRoomRepository
+import com.example.damandroid.api.WeatherResponse
+import com.example.damandroid.presentation.achievements.viewmodel.ChallengeCompletedEvent
+import com.example.damandroid.presentation.homefeed.viewmodel.ActivityChatMessage
+import com.example.damandroid.presentation.homefeed.viewmodel.ActivityParticipant
+import com.example.damandroid.presentation.homefeed.viewmodel.ActivityRoomUiState
+import com.example.damandroid.presentation.homefeed.viewmodel.ActivityRoomViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun ActivityRoomRoute(
@@ -110,9 +121,9 @@ fun ActivityRoomRoute(
 ) {
     val themeController = LocalThemeController.current
     val colors = rememberAppThemeColors(themeController.isDarkMode)
-    val repository = remember { com.example.damandroid.api.ActivityRoomRepository() }
+    val repository = remember { ActivityRoomRepository() }
     val viewModel = remember(activity.id) {
-        com.example.damandroid.presentation.homefeed.viewmodel.ActivityRoomViewModel(
+        ActivityRoomViewModel(
             activityId = activity.id,
             repository = repository
         )
@@ -135,7 +146,7 @@ fun ActivityRoomRoute(
         }
         
         // Collecter les challenges complétés dans un state
-        var currentChallengeCompleted by remember { mutableStateOf<com.example.damandroid.presentation.achievements.viewmodel.ChallengeCompletedEvent?>(null) }
+        var currentChallengeCompleted by remember { mutableStateOf<ChallengeCompletedEvent?>(null) }
         
         // Écouter les challenges complétés
         LaunchedEffect(achievementsVM) {
@@ -220,7 +231,7 @@ private data class ActivityInsight(
 @Composable
 private fun ActivityRoomScreen(
     activity: HomeActivity,
-    uiState: com.example.damandroid.presentation.homefeed.viewmodel.ActivityRoomUiState,
+    uiState: ActivityRoomUiState,
     colors: AppThemeColors,
     onBack: () -> Unit,
     onSendMessage: (String) -> Unit,
@@ -238,53 +249,11 @@ private fun ActivityRoomScreen(
     // Utiliser les données du ViewModel
     val messages = uiState.messages
     val participants = uiState.participants
-    val insights = remember(activity.id, colors.isDark) {
-        listOf(
-            ActivityInsight(
-                title = "\"Progress starts with small steps\"",
-                description = "Stay consistent and you'll reach your goals!",
-                icon = Icons.Filled.AutoAwesome,
-                iconTint = colors.accentPurple,
-                chipColor = if (colors.isDark) colors.accentPurple.copy(alpha = 0.22f) else Color(0xFFEDE9FE)
-            ),
-            ActivityInsight(
-                title = "Perfect weather conditions",
-                description = "72°F, sunny — ideal for outdoor activity.",
-                highlight = "Great conditions for ${activity.sportType}. Remember sunscreen!",
-                icon = Icons.Filled.WbSunny,
-                iconTint = colors.accentBlue,
-                chipColor = if (colors.isDark) colors.accentBlue.copy(alpha = 0.18f) else Color(0xFFE0F2FE)
-            ),
-            ActivityInsight(
-                title = "Optimal group size",
-                description = "${activity.spotsTaken} participants — perfect for engagement.",
-                highlight = "Not too crowded — you'll get personalized attention.",
-                icon = Icons.Filled.Group,
-                iconTint = colors.success,
-                chipColor = if (colors.isDark) colors.success.copy(alpha = 0.24f) else Color(0xFFD1FAE5)
-            ),
-            ActivityInsight(
-                title = "Timing suggestion",
-                description = "Arrive 10 minutes early for warm-up.",
-                icon = Icons.Filled.Schedule,
-                iconTint = colors.accentOrange,
-                chipColor = if (colors.isDark) colors.accentOrange.copy(alpha = 0.22f) else Color(0xFFFFEDD5)
-            ),
-            ActivityInsight(
-                title = "Safety reminders",
-                description = "Stay hydrated, listen to your body, and inform the host of any concerns.",
-                icon = Icons.Filled.Warning,
-                iconTint = colors.warning,
-                chipColor = if (colors.isDark) colors.warning.copy(alpha = 0.22f) else Color(0xFFFEF3C7)
-            ),
-            ActivityInsight(
-                title = "AI says this is a great match!",
-                description = "Based on your profile, this activity matches your skill level and interests.",
-                icon = Icons.Filled.ThumbUp,
-                iconTint = colors.iconOnAccent,
-                chipColor = colors.accentPurple.copy(alpha = if (colors.isDark) 0.38f else 0.5f)
-            )
-        )
+    val weather = uiState.weather
+    
+    // Générer des insights dynamiques basés sur les données de l'activité
+    val insights = remember(activity.id, activity.spotsTaken, activity.spotsTotal, activity.sportType, activity.level, activity.date, activity.time, weather, colors.isDark) {
+        generateDynamicInsights(activity, weather, colors)
     }
 
     fun sendMessage() {
@@ -340,7 +309,13 @@ private fun ActivityRoomScreen(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            ActivityRoomHeader(activity = activity, spotsLeft = spotsLeft, colors = colors, onBack = onBack)
+            ActivityRoomHeader(
+                activity = activity, 
+                spotsLeft = spotsLeft, 
+                colors = colors, 
+                onBack = onBack,
+                onRefresh = onRefresh
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
             
@@ -407,6 +382,9 @@ private fun ActivityRoomScreen(
                                 onSend = ::sendMessage,
                                 isSending = uiState.isSendingMessage,
                                 typingUsers = uiState.typingUsers,
+                                isParticipant = uiState.isCurrentUserParticipant,
+                                onJoinActivity = onJoinActivity,
+                                isJoining = uiState.isJoining,
                                 colors = colors
                             )
                             ActivityRoomTab.People -> ParticipantsTab(participants = participants, colors = colors)
@@ -416,16 +394,16 @@ private fun ActivityRoomScreen(
                     }
                 }
             }
+            
+            // ✅ Rafraîchissement automatique des données toutes les 30 secondes
+            LaunchedEffect(selectedTab) {
+                while (true) {
+                    delay(30000) // 30 secondes
+                    onRefresh()
+                }
+            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            ActionButtons(
-                colors = colors,
-                onLeave = onLeave ?: onBack,
-                onMarkComplete = onMarkComplete,
-                isLeaving = uiState.isLeaving,
-                isCompleting = uiState.isCompleting
-            )
+            // ✅ Supprimé : ActionButtons (Leave et Mark Complete)
         }
     }
 }
@@ -435,7 +413,8 @@ private fun ActivityRoomHeader(
     activity: HomeActivity, 
     spotsLeft: Int, 
     colors: AppThemeColors, 
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onRefresh: () -> Unit = {}
 ) {
     // Calculer le temps restant jusqu'à l'activité
     val timeUntilStart = remember(activity.date, activity.time) {
@@ -443,8 +422,8 @@ private fun ActivityRoomHeader(
             // Parser la date et l'heure de l'activité
             val dateTimeStr = "${activity.date}T${activity.time}"
             val formatter = DateTimeFormatter.ISO_DATE_TIME
-            val activityDateTime = java.time.LocalDateTime.parse(dateTimeStr, formatter)
-            val now = java.time.LocalDateTime.now()
+            val activityDateTime = LocalDateTime.parse(dateTimeStr, formatter)
+            val now = LocalDateTime.now()
             val duration = Duration.between(now, activityDateTime)
             
             when {
@@ -480,6 +459,14 @@ private fun ActivityRoomHeader(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = activity.title.ifBlank { "Activity" }, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.primaryText)
                     Text(text = "Hosted by ${activity.hostName}", fontSize = 12.sp, color = colors.secondaryText)
+                }
+                // ✅ Bouton Refresh pour recharger les données dynamiquement
+                IconButton(onClick = onRefresh) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = "Refresh",
+                        tint = colors.primaryText
+                    )
                 }
                 IconButton(onClick = { /* share */ }) {
                     Icon(imageVector = Icons.Filled.Share, contentDescription = "Share", tint = colors.primaryText)
@@ -579,7 +566,7 @@ private fun ActivityTabRow(selectedTab: ActivityRoomTab, onTabSelected: (Activit
 
 @Composable
 private fun ChatTab(
-    messages: List<com.example.damandroid.presentation.homefeed.viewmodel.ActivityChatMessage>,
+    messages: List<ActivityChatMessage>,
     messageInput: String,
     onMessageChange: (String) -> Unit,
     onSend: () -> Unit,
@@ -591,6 +578,7 @@ private fun ChatTab(
     colors: AppThemeColors
 ) {
     val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
     
     // Scroller automatiquement vers le bas quand un nouveau message arrive
     LaunchedEffect(messages.size) {
@@ -662,7 +650,7 @@ private fun ChatTab(
                             text = "${typingUsers.size} utilisateur(s) en train de taper...",
                             fontSize = 12.sp,
                             color = colors.mutedText,
-                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                            fontStyle = FontStyle.Italic
                         )
                     }
                 }
@@ -784,7 +772,7 @@ private fun ChatTab(
 }
 
 @Composable
-private fun ParticipantsTab(participants: List<com.example.damandroid.presentation.homefeed.viewmodel.ActivityParticipant>, colors: AppThemeColors) {
+private fun ParticipantsTab(participants: List<ActivityParticipant>, colors: AppThemeColors) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 80.dp),
@@ -955,65 +943,172 @@ private fun DetailRow(icon: ImageVector, label: String, value: String, colors: A
     }
 }
 
-@Composable
-private fun ActionButtons(
-    colors: AppThemeColors, 
-    onLeave: () -> Unit, 
-    onMarkComplete: (() -> Unit)?,
-    isLeaving: Boolean = false,
-    isCompleting: Boolean = false
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        OutlinedButton(
-            onClick = onLeave,
-            modifier = Modifier
-                .weight(1f)
-                .height(48.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = if (colors.isDark) colors.glassSurface else Color.White.copy(alpha = 0.6f)),
-            border = BorderStroke(1.dp, if (colors.isDark) colors.glassBorder else Color.White.copy(alpha = 0.7f)),
-            enabled = !isLeaving && !isCompleting
-        ) {
-            if (isLeaving) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    color = colors.primaryText
-                )
-            } else {
-                Text(text = "Leave", fontSize = 13.sp, color = colors.primaryText)
-            }
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(48.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFFF6B35), Color(0xFFF7931E)))),
-            contentAlignment = Alignment.Center
-        ) {
-            Button(
-                onClick = { onMarkComplete?.invoke() },
-                modifier = Modifier.fillMaxSize(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                shape = RoundedCornerShape(24.dp),
-                enabled = !isLeaving && !isCompleting && onMarkComplete != null
-            ) {
-                if (isCompleting) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = Color.White
-                    )
+// ✅ Supprimé : ActionButtons (Leave et Mark Complete)
+
+/**
+ * Génère des insights dynamiques basés sur les données de l'activité et la météo
+ */
+private fun generateDynamicInsights(
+    activity: HomeActivity,
+    weather: WeatherResponse?,
+    colors: AppThemeColors
+): List<ActivityInsight> {
+    val insights = mutableListOf<ActivityInsight>()
+    val spotsLeft = (activity.spotsTotal - activity.spotsTaken).coerceAtLeast(0)
+    val spotsTaken = activity.spotsTaken
+    val spotsTotal = activity.spotsTotal
+    val fillPercentage = if (spotsTotal > 0) (spotsTaken.toFloat() / spotsTotal.toFloat()) * 100f else 0f
+    
+    // 1. Insight météo (si disponible)
+    weather?.let {
+        val isGoodWeather = it.isGoodForOutdoorTraining()
+        val temp = it.getTemperature()
+        val description = it.getDescription()
+        val iconEmoji = it.getIconEmoji()
+        
+        insights.add(
+            ActivityInsight(
+                title = if (isGoodWeather) "Perfect weather conditions" else "Weather check",
+                description = "$temp, $description — ${if (isGoodWeather) "ideal for outdoor activity" else "check conditions before going"}.",
+                highlight = if (isGoodWeather) {
+                    "Great conditions for ${activity.sportType}. ${if (temp.contains("°C") && temp.replace("°C", "").toIntOrNull() ?: 0 > 25) "Remember sunscreen!" else ""}"
                 } else {
-                    Text(text = "Mark Complete", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                    "Consider checking weather updates before the activity."
+                },
+                icon = Icons.Filled.WbSunny,
+                iconTint = if (isGoodWeather) colors.accentBlue else colors.warning,
+                chipColor = if (colors.isDark) {
+                    if (isGoodWeather) colors.accentBlue.copy(alpha = 0.18f) else colors.warning.copy(alpha = 0.22f)
+                } else {
+                    if (isGoodWeather) Color(0xFFE0F2FE) else Color(0xFFFEF3C7)
                 }
-            }
-        }
+            )
+        )
     }
+    
+    // 2. Insight taille du groupe
+    val groupSizeMessage = when {
+        spotsTaken == 0 -> "Be the first to join!"
+        spotsTaken == 1 -> "1 participant — great opportunity to connect"
+        spotsTaken < spotsTotal / 2 -> "$spotsTaken participants — perfect for engagement"
+        fillPercentage >= 80f -> "$spotsTaken participants — almost full!"
+        else -> "$spotsTaken participants — good group size"
+    }
+    
+    insights.add(
+        ActivityInsight(
+            title = "Group size",
+            description = groupSizeMessage,
+            highlight = when {
+                spotsTaken == 0 -> "Join now and invite others!"
+                spotsTaken < spotsTotal / 2 -> "Not too crowded — you'll get personalized attention."
+                fillPercentage >= 80f -> "Limited spots remaining — join soon!"
+                else -> "Good balance between social interaction and individual attention."
+            },
+            icon = Icons.Filled.Group,
+            iconTint = colors.success,
+            chipColor = if (colors.isDark) colors.success.copy(alpha = 0.24f) else Color(0xFFD1FAE5)
+        )
+    )
+    
+    // 3. Insight timing
+    try {
+        val dateTimeStr = "${activity.date}T${activity.time}"
+        val formatter = DateTimeFormatter.ISO_DATE_TIME
+        val activityDateTime = LocalDateTime.parse(dateTimeStr, formatter)
+        val now = LocalDateTime.now()
+        val duration = Duration.between(now, activityDateTime)
+        
+        val timingMessage = when {
+            duration.isNegative -> "Activity has started"
+            duration.toHours() < 1 -> "Starts in ${duration.toMinutes()} minutes — arrive early!"
+            duration.toHours() < 2 -> "Starts in ${duration.toHours()} hour — prepare now"
+            duration.toHours() < 24 -> "Starts in ${duration.toHours()} hours — plan ahead"
+            else -> "Starts in ${duration.toDays()} days — mark your calendar"
+        }
+        
+        insights.add(
+            ActivityInsight(
+                title = "Timing suggestion",
+                description = timingMessage,
+                highlight = if (duration.toHours() < 2 && !duration.isNegative) {
+                    "Arrive 10-15 minutes early for warm-up and preparation."
+                } else if (duration.toHours() >= 24) {
+                    "Set a reminder to prepare your gear the day before."
+                } else {
+                    "Plan your route and allow extra time for traffic."
+                },
+                icon = Icons.Filled.Schedule,
+                iconTint = colors.accentOrange,
+                chipColor = if (colors.isDark) colors.accentOrange.copy(alpha = 0.22f) else Color(0xFFFFEDD5)
+            )
+        )
+    } catch (e: Exception) {
+        // Fallback si parsing de date échoue
+        insights.add(
+            ActivityInsight(
+                title = "Timing suggestion",
+                description = "Arrive 10 minutes early for warm-up.",
+                icon = Icons.Filled.Schedule,
+                iconTint = colors.accentOrange,
+                chipColor = if (colors.isDark) colors.accentOrange.copy(alpha = 0.22f) else Color(0xFFFFEDD5)
+            )
+        )
+    }
+    
+    // 4. Insight niveau de compétence
+    val levelMessage = when (activity.level.lowercase()) {
+        "beginner" -> "Perfect for beginners — welcoming environment"
+        "intermediate" -> "Intermediate level — good challenge"
+        "advanced" -> "Advanced level — high intensity expected"
+        else -> "${activity.level} level activity"
+    }
+    
+    insights.add(
+        ActivityInsight(
+            title = "Skill level",
+            description = levelMessage,
+            highlight = when (activity.level.lowercase()) {
+                "beginner" -> "Don't worry if you're new — everyone starts somewhere!"
+                "intermediate" -> "A good balance of challenge and fun."
+                "advanced" -> "Make sure you're ready for this intensity."
+                else -> "Match your current fitness level."
+            },
+            icon = Icons.Filled.AutoAwesome,
+            iconTint = colors.accentPurple,
+            chipColor = if (colors.isDark) colors.accentPurple.copy(alpha = 0.22f) else Color(0xFFEDE9FE)
+        )
+    )
+    
+    // 5. Insight sécurité
+    insights.add(
+        ActivityInsight(
+            title = "Safety reminders",
+            description = "Stay hydrated, listen to your body, and inform the host of any concerns.",
+            highlight = when (activity.sportType.lowercase()) {
+                "running", "cycling" -> "Wear appropriate gear and stay visible."
+                "football", "basketball" -> "Warm up properly to avoid injuries."
+                else -> "Follow safety guidelines for ${activity.sportType}."
+            },
+            icon = Icons.Filled.Warning,
+            iconTint = colors.warning,
+            chipColor = if (colors.isDark) colors.warning.copy(alpha = 0.22f) else Color(0xFFFEF3C7)
+        )
+    )
+    
+    // 6. Insight motivationnel
+    insights.add(
+        ActivityInsight(
+            title = "\"Progress starts with small steps\"",
+            description = "Stay consistent and you'll reach your goals!",
+            highlight = "Every activity counts towards your fitness journey.",
+            icon = Icons.Filled.ThumbUp,
+            iconTint = colors.iconOnAccent,
+            chipColor = colors.accentPurple.copy(alpha = if (colors.isDark) 0.38f else 0.5f)
+        )
+    )
+    
+    return insights
 }
 
 @Composable

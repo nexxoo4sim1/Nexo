@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -78,6 +80,13 @@ import com.example.damandroid.presentation.settings.viewmodel.SettingsViewModel
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+import com.example.damandroid.data.local.FaceRecognitionStore
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 @Composable
 fun SettingsRoute(
@@ -86,7 +95,10 @@ fun SettingsRoute(
     onApplyVerification: (() -> Unit)?,
     onEditProfile: (() -> Unit)?,
     onChangePassword: (() -> Unit)?,
+    onPremium: (() -> Unit)?,
+    onLanguage: (() -> Unit)? = null,
     onLogout: (() -> Unit)?,
+    onFaceRecognition: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -96,7 +108,10 @@ fun SettingsRoute(
         onApplyVerification = onApplyVerification,
         onEditProfile = onEditProfile,
         onChangePassword = onChangePassword,
+        onPremium = onPremium,
+        onLanguage = onLanguage,
         onLogout = onLogout,
+        onFaceRecognition = onFaceRecognition,
         onToggleChanged = viewModel::onToggleChanged,
         onRefresh = viewModel::refresh,
         modifier = modifier
@@ -110,7 +125,10 @@ fun SettingsScreen(
     onApplyVerification: (() -> Unit)?,
     onEditProfile: (() -> Unit)?,
     onChangePassword: (() -> Unit)?,
+    onPremium: (() -> Unit)?,
+    onLanguage: (() -> Unit)? = null,
     onLogout: (() -> Unit)?,
+    onFaceRecognition: (() -> Unit)? = null,
     onToggleChanged: (String, Boolean) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
@@ -124,12 +142,15 @@ fun SettingsScreen(
             onApplyVerification = onApplyVerification,
             onEditProfile = onEditProfile,
             onChangePassword = onChangePassword,
+            onPremium = onPremium,
+            onLanguage = onLanguage,
             onLogout = onLogout,
+            onFaceRecognition = onFaceRecognition,
             onToggleChanged = onToggleChanged,
             modifier = modifier
         )
         else -> ErrorState(
-            message = "Settings unavailable",
+            message = stringResource(com.example.damandroid.R.string.settings_unavailable),
             onRetry = onRefresh,
             modifier = modifier
         )
@@ -160,7 +181,7 @@ private fun ErrorState(
             Text(text = message)
             Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = onRetry) {
-                Text(text = "Retry")
+                Text(text = stringResource(com.example.damandroid.R.string.retry))
             }
         }
     }
@@ -173,20 +194,41 @@ private fun ContentState(
     onApplyVerification: (() -> Unit)?,
     onEditProfile: (() -> Unit)?,
     onChangePassword: (() -> Unit)?,
+    onPremium: (() -> Unit)?,
+    onLanguage: (() -> Unit)? = null,
     onLogout: (() -> Unit)?,
+    onFaceRecognition: (() -> Unit)? = null,
     onToggleChanged: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val themeController = LocalThemeController.current
     val colors = rememberAppThemeColors(themeController.isDarkMode)
+    val context = LocalContext.current
+    val faceRecognitionStore = remember { FaceRecognitionStore(context) }
+    var faceRecognitionEnabled by remember { mutableStateOf(faceRecognitionStore.isFaceRecognitionEnabled()) }
+
+    // Create Premium section
+    val premiumSection = SettingsSection(
+        stringResource(com.example.damandroid.R.string.premium),
+        listOf(
+            SettingsItem(
+                id = "premium_subscription",
+                label = stringResource(com.example.damandroid.R.string.premium_subscription),
+                icon = "star",
+                type = SettingsItemType.NAVIGATE,
+                value = false,
+                extra = stringResource(com.example.damandroid.R.string.upgrade_your_plan)
+            )
+        )
+    )
 
     // Create Appearance section with Night Mode toggle
     val appearanceSection = SettingsSection(
-        "Appearance",
+        stringResource(com.example.damandroid.R.string.appearance),
         listOf(
             SettingsItem(
                 id = "night_mode",
-                label = "Night Mode",
+                label = stringResource(com.example.damandroid.R.string.night_mode),
                 icon = "dark_mode",
                 type = SettingsItemType.TOGGLE,
                 value = themeController.isDarkMode,
@@ -195,13 +237,50 @@ private fun ContentState(
         )
     )
 
+    // Create Language section
+    val languageSection = if (onLanguage != null) {
+        SettingsSection(
+            stringResource(com.example.damandroid.R.string.language),
+            listOf(
+                SettingsItem(
+                    id = "language",
+                    label = stringResource(com.example.damandroid.R.string.language),
+                    icon = "language",
+                    type = SettingsItemType.NAVIGATE,
+                    value = false,
+                    extra = null
+                )
+            )
+        )
+    } else {
+        null
+    }
+
+    // Create Security section with Face Recognition
+    val securitySection = SettingsSection(
+        stringResource(com.example.damandroid.R.string.privacy),
+        listOf(
+            SettingsItem(
+                id = "face_recognition",
+                label = stringResource(com.example.damandroid.R.string.face_recognition),
+                icon = "face",
+                type = SettingsItemType.TOGGLE,
+                value = faceRecognitionEnabled,
+                extra = stringResource(com.example.damandroid.R.string.face_recognition_description)
+            )
+        )
+    )
+
     val sections = listOfNotNull(
+        premiumSection,
         appearanceSection,
-        SettingsSection("Account", settings.accountSettings),
-        SettingsSection("AI Preferences", settings.aiPreferences),
-        SettingsSection("Privacy", settings.privacySettings),
-        SettingsSection("Notifications", settings.notificationSettings),
-        SettingsSection("App Info", settings.appInfoItems)
+        languageSection,
+        SettingsSection(stringResource(com.example.damandroid.R.string.account), settings.accountSettings.map { it.withLocalizedLabel(context) }),
+        securitySection,
+        SettingsSection(stringResource(com.example.damandroid.R.string.ai_preferences), settings.aiPreferences.map { it.withLocalizedLabel(context) }),
+        SettingsSection(stringResource(com.example.damandroid.R.string.privacy), settings.privacySettings.map { it.withLocalizedLabel(context) }),
+        SettingsSection(stringResource(com.example.damandroid.R.string.notifications), settings.notificationSettings.map { it.withLocalizedLabel(context) }),
+        SettingsSection(stringResource(com.example.damandroid.R.string.app_info_title), settings.appInfoItems.map { it.withLocalizedLabel(context) })
     )
 
     Box(
@@ -238,14 +317,23 @@ private fun ContentState(
                             onToggleChanged = { id, value ->
                                 if (id == "night_mode") {
                                     themeController.toggle()
+                                } else if (id == "face_recognition") {
+                                    faceRecognitionEnabled = value
+                                    faceRecognitionStore.setFaceRecognitionEnabled(value)
+                                    if (value && !faceRecognitionStore.isFaceRegistered()) {
+                                        // Si activé mais pas encore enregistré, ouvrir l'écran d'enregistrement
+                                        onFaceRecognition?.invoke()
+                                    }
                                 } else {
                                     onToggleChanged(id, value)
                                 }
                             },
                             onNavigate = { item ->
                                 when (item.id) {
+                                    "premium_subscription" -> onPremium?.invoke()
                                     "edit_profile" -> onEditProfile?.invoke()
                                     "change_password" -> onChangePassword?.invoke()
+                                    "language" -> onLanguage?.invoke()
                                     "blocked_users",
                                     "terms",
                                     "privacy",
@@ -274,7 +362,7 @@ private fun ContentState(
                                 modifier = Modifier.padding(end = 8.dp)
                             )
                             Text(
-                                text = "Log out",
+                                text = stringResource(com.example.damandroid.R.string.log_out),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.iconOnAccent
@@ -326,7 +414,7 @@ private fun SettingsHeader(
                 )
             }
             Text(
-                text = "Profile & Settings",
+                text = stringResource(com.example.damandroid.R.string.profile_settings),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.primaryText,
@@ -344,30 +432,30 @@ private fun VerificationStatusCard(
 ) {
     val uiModel = when (status) {
         VerificationStatus.NONE -> VerificationStatusUiModel(
-            title = "Get verified",
-            description = "Unlock the verified badge to build trust with other athletes.",
-            buttonLabel = "Apply now",
+            title = stringResource(com.example.damandroid.R.string.get_verified),
+            description = stringResource(com.example.damandroid.R.string.unlock_verified_badge),
+            buttonLabel = stringResource(com.example.damandroid.R.string.apply_now),
             buttonEnabled = true,
             badgeColor = colors.accentPurple
         )
         VerificationStatus.PENDING -> VerificationStatusUiModel(
-            title = "Verification pending",
-            description = "Your application is under review. We'll notify you once it's approved.",
-            buttonLabel = "View status",
+            title = stringResource(com.example.damandroid.R.string.verification_pending),
+            description = stringResource(com.example.damandroid.R.string.verification_pending_description),
+            buttonLabel = stringResource(com.example.damandroid.R.string.view_status),
             buttonEnabled = false,
             badgeColor = colors.warning
         )
         VerificationStatus.APPROVED -> VerificationStatusUiModel(
-            title = "You're verified",
-            description = "Your profile is verified. Thanks for being a trusted member!",
-            buttonLabel = "Verified",
+            title = stringResource(com.example.damandroid.R.string.youre_verified),
+            description = stringResource(com.example.damandroid.R.string.youre_verified_description),
+            buttonLabel = stringResource(com.example.damandroid.R.string.verified),
             buttonEnabled = false,
             badgeColor = colors.success
         )
         VerificationStatus.REJECTED -> VerificationStatusUiModel(
-            title = "Verification declined",
-            description = "We couldn't verify your profile this time. You can review and apply again.",
-            buttonLabel = "Apply again",
+            title = stringResource(com.example.damandroid.R.string.verification_declined),
+            description = stringResource(com.example.damandroid.R.string.verification_declined_description),
+            buttonLabel = stringResource(com.example.damandroid.R.string.apply_again),
             buttonEnabled = true,
             badgeColor = colors.danger
         )
@@ -562,7 +650,31 @@ private fun SettingRow(
     }
 }
 
+private fun SettingsItem.withLocalizedLabel(context: Context): SettingsItem {
+    val localizedLabel = when (id) {
+        "edit_profile" -> context.getString(com.example.damandroid.R.string.edit_profile)
+        "change_password" -> context.getString(com.example.damandroid.R.string.change_password)
+        "ai_suggestions" -> context.getString(com.example.damandroid.R.string.ai_suggestions)
+        "motivation_tips" -> context.getString(com.example.damandroid.R.string.motivation_tips)
+        "coach_recommendations" -> context.getString(com.example.damandroid.R.string.coach_recommendations)
+        "smart_notifications" -> context.getString(com.example.damandroid.R.string.smart_notifications)
+        "public_profile" -> context.getString(com.example.damandroid.R.string.public_profile)
+        "show_location" -> context.getString(com.example.damandroid.R.string.show_location)
+        "blocked_users" -> context.getString(com.example.damandroid.R.string.blocked_users)
+        "push_notifications" -> context.getString(com.example.damandroid.R.string.push_notifications)
+        "email_notifications" -> context.getString(com.example.damandroid.R.string.email_notifications)
+        "notification_sound" -> context.getString(com.example.damandroid.R.string.notification_sound)
+        "terms" -> context.getString(com.example.damandroid.R.string.terms_of_service)
+        "privacy" -> context.getString(com.example.damandroid.R.string.privacy_policy)
+        "support" -> context.getString(com.example.damandroid.R.string.contact_support)
+        "about" -> context.getString(com.example.damandroid.R.string.about_app)
+        else -> label
+    }
+    return copy(label = localizedLabel)
+}
+
 private fun String.toImageVector(): ImageVector = when (this.lowercase()) {
+    "star" -> Icons.Default.Star
     "person" -> Icons.Default.Person
     "lock" -> Icons.Default.Lock
     "sparkles" -> Icons.Default.AutoAwesome
@@ -574,6 +686,8 @@ private fun String.toImageVector(): ImageVector = when (this.lowercase()) {
     "info" -> Icons.Default.Info
     "location" -> Icons.Default.Place
     "dark_mode" -> Icons.Default.DarkMode
+    "language" -> Icons.Default.Language
+    "face" -> Icons.Default.Person
     else -> Icons.Default.Settings
 }
 

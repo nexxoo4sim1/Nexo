@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,6 +69,7 @@ import com.example.damandroid.presentation.profile.viewmodel.ProfileViewModel
 import com.example.damandroid.ui.theme.AppThemeColors
 import com.example.damandroid.ui.theme.LocalThemeController
 import com.example.damandroid.ui.theme.rememberAppThemeColors
+import com.example.damandroid.util.stringResource
 
 @Composable
 fun ProfileRoute(
@@ -75,6 +77,7 @@ fun ProfileRoute(
     onSettingsClick: () -> Unit,
     onAchievementsClick: (() -> Unit)?,
     onLogoutClick: (() -> Unit)?,
+    onCoachDashboardClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -83,6 +86,7 @@ fun ProfileRoute(
         onSettingsClick = onSettingsClick,
         onAchievementsClick = onAchievementsClick,
         onLogoutClick = onLogoutClick,
+        onCoachDashboardClick = onCoachDashboardClick,
         onTabSelected = viewModel::onTabSelected,
         onRefresh = viewModel::refresh,
         modifier = modifier
@@ -95,6 +99,7 @@ fun ProfileScreen(
     onSettingsClick: () -> Unit,
     onAchievementsClick: (() -> Unit)?,
     onLogoutClick: (() -> Unit)?,
+    onCoachDashboardClick: (() -> Unit)? = null,
     onTabSelected: (ProfileTab) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
@@ -107,6 +112,7 @@ fun ProfileScreen(
             onSettingsClick = onSettingsClick,
             onAchievementsClick = onAchievementsClick,
             onLogoutClick = onLogoutClick,
+            onCoachDashboardClick = onCoachDashboardClick,
             onTabSelected = onTabSelected,
             modifier = modifier
         )
@@ -148,6 +154,7 @@ private fun ContentState(
     onSettingsClick: () -> Unit,
     onAchievementsClick: (() -> Unit)?,
     onLogoutClick: (() -> Unit)?,
+    onCoachDashboardClick: (() -> Unit)? = null,
     onTabSelected: (ProfileTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -155,6 +162,11 @@ private fun ContentState(
     val themeController = LocalThemeController.current
     val appTheme = rememberAppThemeColors(themeController.isDarkMode)
     val colors = rememberProfileColors(appTheme)
+    
+    // Vérifier si l'utilisateur est un coach vérifié
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val verificationStore = remember { com.example.damandroid.data.local.CoachVerificationStore(context) }
+    val isCoachVerified = remember { verificationStore.isCoachVerified() }
 
     Box(
         modifier = modifier
@@ -180,6 +192,17 @@ private fun ContentState(
                     colors = colors,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
+            }
+
+            // Afficher Coach Dashboard uniquement si l'utilisateur est un coach vérifié
+            if (isCoachVerified && onCoachDashboardClick != null) {
+                item {
+                    CoachDashboardButton(
+                        colors = colors,
+                        onClick = onCoachDashboardClick,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                }
             }
 
             if (onAchievementsClick != null && profile.achievements.isNotEmpty()) {
@@ -221,7 +244,7 @@ private fun ProfileHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Dashboard",
+            text = stringResource(com.example.damandroid.R.string.dashboard),
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = colors.primaryText,
@@ -243,7 +266,7 @@ private fun ProfileHeader(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "Profile",
+                text = stringResource(com.example.damandroid.R.string.profile),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.primaryText
@@ -422,7 +445,7 @@ internal fun ProfileInfoCard(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = profile.name,
+                    text = profile.name.ifBlank { "Utilisateur" },
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = colors.primaryText
@@ -430,14 +453,24 @@ internal fun ProfileInfoCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // ✅ Gérer les valeurs null et "JsonNull"
+                val bioText = profile.bio
+                    .takeIf { it.isNotBlank() && it != "null" && it != "JsonNull" }
+                    ?: "Aucune description"
+                
                 Text(
-                    text = profile.bio,
+                    text = bioText,
                     fontSize = 14.sp,
                     color = colors.secondaryText
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // ✅ Gérer les valeurs null et "JsonNull" pour location
+                val locationText = profile.location
+                    .takeIf { it.isNotBlank() && it != "null" && it != "JsonNull" }
+                    ?: "Localisation non spécifiée"
+                
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = colors.chipBackground,
@@ -455,7 +488,7 @@ internal fun ProfileInfoCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = profile.location,
+                            text = locationText,
                             fontSize = 14.sp,
                             color = colors.secondaryText
                         )
@@ -478,13 +511,13 @@ private fun StatsRow(stats: UserStatsOverview, colors: ProfileColors) {
     ) {
         StatPill(
             value = stats.sessionsJoined.toString(),
-            label = "Joined",
+            label = stringResource(com.example.damandroid.R.string.joined),
             colors = colors,
             modifier = Modifier.weight(1f)
         )
         StatPill(
             value = stats.sessionsHosted.toString(),
-            label = "Hosted",
+            label = stringResource(com.example.damandroid.R.string.hosted),
             colors = colors,
             modifier = Modifier.weight(1f)
         )
@@ -495,7 +528,7 @@ private fun StatsRow(stats: UserStatsOverview, colors: ProfileColors) {
         }
         StatPill(
             value = if (rating > 0) "⭐ ${"%.1f".format(rating)}" else "⭐ 0.0",
-            label = "Rating",
+            label = stringResource(com.example.damandroid.R.string.rating),
             colors = colors,
             modifier = Modifier.weight(1f)
         )
@@ -533,6 +566,75 @@ private fun StatPill(
                 color = colors.secondaryText,
                 modifier = Modifier.padding(top = 2.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun CoachDashboardButton(
+    colors: ProfileColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(y = 2.dp)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF86EFAC).copy(alpha = 0.3f), // Light green glow
+                            Color(0xFF4ADE80).copy(alpha = 0.2f)  // Medium green glow
+                        )
+                    ),
+                    RoundedCornerShape(24.dp)
+                )
+                .blur(16.dp)
+        )
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = Color(0xFFD1FAE5), // Light green background (like in image)
+            shadowElevation = 4.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFF10B981), // Darker green for icon background
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.BarChart,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(com.example.damandroid.R.string.coach_dashboard),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
+                    )
+                    Text(
+                        text = stringResource(com.example.damandroid.R.string.manage_events_track),
+                        fontSize = 12.sp,
+                        color = Color(0xFF6B7280),
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -592,13 +694,13 @@ private fun AchievementsButton(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Achievements",
+                        text = stringResource(com.example.damandroid.R.string.achievements),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.primaryText
                     )
                     Text(
-                        text = "View badges & rewards",
+                        text = stringResource(com.example.damandroid.R.string.view_badges_rewards),
                         fontSize = 12.sp,
                         color = colors.secondaryText
                     )
@@ -662,13 +764,13 @@ private fun LogoutButton(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Logout",
+                        text = stringResource(com.example.damandroid.R.string.log_out),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.destructiveText
                     )
                     Text(
-                        text = "Sign out of your account",
+                        text = stringResource(com.example.damandroid.R.string.sign_out_message),
                         fontSize = 12.sp,
                         color = colors.secondaryText
                     )
@@ -701,21 +803,21 @@ internal fun ProfileTabs(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 ProfileTabButton(
-                    text = "About",
+                    text = stringResource(com.example.damandroid.R.string.about),
                     isSelected = selectedTab == ProfileTab.ABOUT,
                     onClick = { onTabSelected(ProfileTab.ABOUT) },
                     colors = colors,
                     modifier = Modifier.weight(1f)
                 )
                 ProfileTabButton(
-                    text = "Activities",
+                    text = stringResource(com.example.damandroid.R.string.activities),
                     isSelected = selectedTab == ProfileTab.ACTIVITIES,
                     onClick = { onTabSelected(ProfileTab.ACTIVITIES) },
                     colors = colors,
                     modifier = Modifier.weight(1f)
                 )
                 ProfileTabButton(
-                    text = "Medals",
+                    text = stringResource(com.example.damandroid.R.string.medals),
                     isSelected = selectedTab == ProfileTab.MEDALS,
                     onClick = { onTabSelected(ProfileTab.MEDALS) },
                     colors = colors,
@@ -883,7 +985,7 @@ private fun ActivitiesTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Recent Activities",
+            text = stringResource(com.example.damandroid.R.string.recent_activities),
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.primaryText,
@@ -892,7 +994,7 @@ private fun ActivitiesTabContent(
 
         if (activities.isEmpty()) {
             Text(
-                text = "No activities yet. Join or host a session to see it here.",
+                text = stringResource(com.example.damandroid.R.string.no_activities_yet),
                 fontSize = 12.sp,
                 color = colors.secondaryText
             )
@@ -991,11 +1093,11 @@ private fun MedalsTabContent(
 ) {
     if (medals.isEmpty()) {
         InfoCard(
-            title = "Medals",
+            title = stringResource(com.example.damandroid.R.string.medals),
             colors = colors
         ) {
             Text(
-                text = "Keep participating to earn your first medal!",
+                text = stringResource(com.example.damandroid.R.string.keep_participating),
                 fontSize = 12.sp,
                 color = colors.secondaryText
             )
