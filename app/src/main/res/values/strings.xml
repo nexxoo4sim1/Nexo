@@ -487,4 +487,7 @@
     <string name="face_recognized_success">Face recognized! Logging in...</string>
     <string name="face_not_recognized">Face not recognized. Please try again.</string>
     <string name="no_face_registered">No face registered. Please register your face first in settings.</string>
+    <string name="face_quality_validation_failed">Position your face better in the center and ensure good lighting</string>
+    <string name="face_data_validation_failed">Face data validation failed. Please try again.</string>
+    <string name="camera_error">Camera Error</string>
 </resources>

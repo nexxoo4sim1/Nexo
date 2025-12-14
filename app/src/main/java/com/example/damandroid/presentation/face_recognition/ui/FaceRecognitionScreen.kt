@@ -70,6 +70,8 @@ fun FaceRecognitionScreen(
     var faceDetected by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var successMessage by remember { mutableStateOf<String?>(null) }
+    var cameraError by remember { mutableStateOf<String?>(null) }
+    var lastDetectionTime by remember { mutableStateOf(0L) }
     
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
     
@@ -181,13 +183,71 @@ fun FaceRecognitionScreen(
                     val faceRecognizedSuccessText = stringResource(com.example.damandroid.R.string.face_recognized_success)
                     val faceNotRecognizedText = stringResource(com.example.damandroid.R.string.face_not_recognized)
                     val noFaceRegisteredText = stringResource(com.example.damandroid.R.string.no_face_registered)
+                    val faceQualityValidationFailedText = stringResource(com.example.damandroid.R.string.face_quality_validation_failed)
+                    val faceDataValidationFailedText = stringResource(com.example.damandroid.R.string.face_data_validation_failed)
                     
                     // Aperçu caméra - doit être en premier pour être visible
-                    CameraPreview(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .zIndex(0f),
-                        onFaceDetected = { face ->
+                    // Afficher l'erreur caméra si présente
+                    cameraError?.let { error ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(colors.backgroundGradient)
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Face,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(64.dp),
+                                    tint = colors.danger
+                                )
+                                Text(
+                                    text = stringResource(com.example.damandroid.R.string.camera_error),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.primaryText
+                                )
+                                Text(
+                                    text = error,
+                                    fontSize = 14.sp,
+                                    color = colors.secondaryText
+                                )
+                                Button(
+                                    onClick = { cameraError = null },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = colors.accentPurple
+                                    )
+                                ) {
+                                    Text(stringResource(com.example.damandroid.R.string.retry))
+                                }
+                            }
+                        }
+                    }
+                    
+                    if (cameraError == null) {
+                        CameraPreview(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .zIndex(0f),
+                            onFaceDetected = { face ->
+                            val currentTime = System.currentTimeMillis()
+                            // Debouncing: éviter les détections trop rapides (minimum 500ms entre chaque)
+                            if (currentTime - lastDetectionTime < 500) {
+                                return@CameraPreview
+                            }
+                            lastDetectionTime = currentTime
+                            
+                            // Valider la qualité du visage détecté
+                            if (!validateFaceQuality(face)) {
+                                errorMessage = faceQualityValidationFailedText
+                                return@CameraPreview
+                            }
+                            
                             faceDetected = true
                             if (!isProcessing) {
                                 isProcessing = true
@@ -195,30 +255,41 @@ fun FaceRecognitionScreen(
                                 
                                 // Simuler la vérification/comparaison
                                 if (isRegistration) {
-                                    // Enregistrer le visage
+                                    // Valider et enregistrer le visage
                                     val faceData = extractFaceData(face)
-                                    faceRecognitionStore.saveFaceData(faceData)
-                                    successMessage = faceRegisteredSuccessText
-                                    // Attendre un peu avant de fermer
-                                    coroutineScope.launch {
-                                        kotlinx.coroutines.delay(2000)
-                                        onSuccess()
+                                    if (validateFaceData(faceData)) {
+                                        faceRecognitionStore.saveFaceData(faceData)
+                                        successMessage = faceRegisteredSuccessText
+                                        // Attendre un peu avant de fermer
+                                        coroutineScope.launch {
+                                            kotlinx.coroutines.delay(2000)
+                                            onSuccess()
+                                        }
+                                    } else {
+                                        errorMessage = faceDataValidationFailedText
+                                        isProcessing = false
                                     }
                                 } else {
                                     // Vérifier le visage
                                     val savedFaceData = faceRecognitionStore.getFaceData()
                                     if (savedFaceData != null) {
                                         val currentFaceData = extractFaceData(face)
-                                        // Comparaison simple (dans un vrai projet, utiliser une vraie comparaison)
-                                        val isMatch = compareFaceData(savedFaceData, currentFaceData)
-                                        if (isMatch) {
-                                            successMessage = faceRecognizedSuccessText
-                                            coroutineScope.launch {
-                                                kotlinx.coroutines.delay(1500)
-                                                onSuccess()
+                                        if (validateFaceData(currentFaceData)) {
+                                            // Comparaison améliorée avec seuil de similarité
+                                            val similarity = calculateFaceSimilarity(savedFaceData, currentFaceData)
+                                            val matchThreshold = 0.7f // 70% de similarité requis
+                                            if (similarity >= matchThreshold) {
+                                                successMessage = faceRecognizedSuccessText
+                                                coroutineScope.launch {
+                                                    kotlinx.coroutines.delay(1500)
+                                                    onSuccess()
+                                                }
+                                            } else {
+                                                errorMessage = faceNotRecognizedText
+                                                isProcessing = false
                                             }
                                         } else {
-                                            errorMessage = faceNotRecognizedText
+                                            errorMessage = faceDataValidationFailedText
                                             isProcessing = false
                                         }
                                     } else {
@@ -228,8 +299,12 @@ fun FaceRecognitionScreen(
                                 }
                             }
                         },
-                        lifecycleOwner = lifecycleOwner
+                        lifecycleOwner = lifecycleOwner,
+                        onCameraError = { error ->
+                            cameraError = error
+                        }
                     )
+                    }
                     
                     // Overlay avec instructions
                     Column(
@@ -325,7 +400,8 @@ fun FaceRecognitionScreen(
 private fun CameraPreview(
     modifier: Modifier = Modifier,
     onFaceDetected: (Face) -> Unit,
-    lifecycleOwner: LifecycleOwner
+    lifecycleOwner: LifecycleOwner,
+    onCameraError: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     
@@ -396,6 +472,8 @@ private fun CameraPreview(
                         } catch (e: Exception) {
                             android.util.Log.e("CameraPreview", "Error starting camera: ${e.message}", e)
                             e.printStackTrace()
+                            // Notifier l'erreur caméra (sera géré par le parent)
+                            onCameraError?.invoke("Failed to start camera: ${e.message}")
                         }
                     }, executor)
                 }
@@ -450,22 +528,152 @@ private fun checkCameraPermission(context: Context): Boolean {
 
 // Fonctions utilitaires pour extraire et comparer les données faciales
 private fun extractFaceData(face: Face): ByteArray {
-    // Extraire les caractéristiques du visage (simplifié)
+    // Extraire les caractéristiques du visage avec plus de détails
     val boundingBox = face.boundingBox
     val data = StringBuilder()
+    
+    // Coordonnées du bounding box
     data.append("${boundingBox.left},${boundingBox.top},${boundingBox.right},${boundingBox.bottom}")
-    data.append(",${face.trackingId ?: -1}")
+    
+    // Dimensions du visage
+    val width = boundingBox.width()
+    val height = boundingBox.height()
+    val aspectRatio = if (height > 0) width.toFloat() / height.toFloat() else 0f
+    data.append(",w:$width,h:$height,ar:$aspectRatio")
+    
+    // Tracking ID pour la continuité
+    data.append(",tid:${face.trackingId ?: -1}")
+    
+    // Position relative (pour normaliser)
+    data.append(",cx:${boundingBox.centerX()},cy:${boundingBox.centerY()}")
+    
     return data.toString().toByteArray()
 }
 
-private fun compareFaceData(saved: ByteArray, current: ByteArray): Boolean {
-    // Comparaison simplifiée (dans un vrai projet, utiliser une vraie comparaison faciale)
-    // Ici on compare juste si les données sont similaires
+/**
+ * Valide la qualité du visage détecté
+ */
+private fun validateFaceQuality(face: Face): Boolean {
+    val boundingBox = face.boundingBox
+    val width = boundingBox.width()
+    val height = boundingBox.height()
+    
+    // Vérifier que le visage a une taille minimale (au moins 100x100 pixels)
+    if (width < 100 || height < 100) {
+        return false
+    }
+    
+    // Vérifier le ratio d'aspect (visage humain typique: 0.7-0.9)
+    val aspectRatio = width.toFloat() / height.toFloat()
+    if (aspectRatio < 0.6f || aspectRatio > 1.1f) {
+        return false
+    }
+    
+    // Vérifier que le visage n'est pas trop petit (minimum 15% de la taille de l'image)
+    // Cette validation est approximative car on n'a pas la taille de l'image ici
+    // mais ML Kit a déjà un setMinFaceSize(0.15f) dans les options
+    
+    return true
+}
+
+/**
+ * Valide les données faciales avant sauvegarde
+ */
+private fun validateFaceData(faceData: ByteArray): Boolean {
+    if (faceData.isEmpty()) {
+        return false
+    }
+    
+    val dataStr = String(faceData)
+    // Vérifier que les données contiennent les informations essentielles
+    return dataStr.contains("w:") && 
+           dataStr.contains("h:") && 
+           dataStr.contains("ar:") &&
+           dataStr.length > 20 // Minimum de données
+}
+
+/**
+ * Calcule la similarité entre deux visages (0.0 à 1.0)
+ * Amélioration de la comparaison avec calcul de similarité basé sur les caractéristiques
+ */
+private fun calculateFaceSimilarity(saved: ByteArray, current: ByteArray): Float {
+    if (saved.isEmpty() || current.isEmpty()) {
+        return 0f
+    }
+    
     val savedStr = String(saved)
     val currentStr = String(current)
     
-    // Pour une vraie application, utiliser une bibliothèque de reconnaissance faciale
-    // comme FaceNet ou une API cloud
-    return savedStr.isNotEmpty() && currentStr.isNotEmpty()
+    // Extraire les caractéristiques numériques
+    val savedFeatures = extractFeatures(savedStr)
+    val currentFeatures = extractFeatures(currentStr)
+    
+    if (savedFeatures.isEmpty() || currentFeatures.isEmpty()) {
+        return 0f
+    }
+    
+    // Calculer la similarité basée sur les ratios et positions
+    var similarity = 0f
+    var count = 0
+    
+    // Comparer le ratio d'aspect (poids: 40%)
+    if (savedFeatures.containsKey("ar") && currentFeatures.containsKey("ar")) {
+        val savedAR = savedFeatures["ar"]!!
+        val currentAR = currentFeatures["ar"]!!
+        val arDiff = kotlin.math.abs(savedAR - currentAR)
+        val arSimilarity = (1f - (arDiff / 0.3f).coerceIn(0f, 1f)) * 0.4f
+        similarity += arSimilarity
+        count++
+    }
+    
+    // Comparer les dimensions relatives (poids: 30%)
+    if (savedFeatures.containsKey("w") && currentFeatures.containsKey("w") &&
+        savedFeatures.containsKey("h") && currentFeatures.containsKey("h")) {
+        val savedW = savedFeatures["w"]!!
+        val savedH = savedFeatures["h"]!!
+        val currentW = currentFeatures["w"]!!
+        val currentH = currentFeatures["h"]!!
+        
+        val wRatio = if (savedW > 0) (currentW / savedW).coerceIn(0.5f, 2f) else 1f
+        val hRatio = if (savedH > 0) (currentH / savedH).coerceIn(0.5f, 2f) else 1f
+        
+        val sizeSimilarity = ((2f - kotlin.math.abs(wRatio - 1f) - kotlin.math.abs(hRatio - 1f)) / 2f) * 0.3f
+        similarity += sizeSimilarity
+        count++
+    }
+    
+    // Bonus si le tracking ID est le même (poids: 30%)
+    if (savedFeatures.containsKey("tid") && currentFeatures.containsKey("tid")) {
+        if (savedFeatures["tid"] == currentFeatures["tid"]) {
+            similarity += 0.3f
+        }
+    }
+    
+    return similarity.coerceIn(0f, 1f)
+}
+
+/**
+ * Extrait les caractéristiques numériques d'une chaîne de données faciales
+ */
+private fun extractFeatures(dataStr: String): Map<String, Float> {
+    val features = mutableMapOf<String, Float>()
+    
+    // Extraire width
+    val wMatch = Regex("w:(\\d+)").find(dataStr)
+    wMatch?.groupValues?.get(1)?.toFloatOrNull()?.let { features["w"] = it }
+    
+    // Extraire height
+    val hMatch = Regex("h:(\\d+)").find(dataStr)
+    hMatch?.groupValues?.get(1)?.toFloatOrNull()?.let { features["h"] = it }
+    
+    // Extraire aspect ratio
+    val arMatch = Regex("ar:([0-9.]+)").find(dataStr)
+    arMatch?.groupValues?.get(1)?.toFloatOrNull()?.let { features["ar"] = it }
+    
+    // Extraire tracking ID
+    val tidMatch = Regex("tid:(-?\\d+)").find(dataStr)
+    tidMatch?.groupValues?.get(1)?.toFloatOrNull()?.let { features["tid"] = it }
+    
+    return features
 }
 

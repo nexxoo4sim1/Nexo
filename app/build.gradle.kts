@@ -107,6 +107,12 @@ dependencies {
     implementation(libs.play.services.maps)
 
     testImplementation(libs.junit)
+    // Mockito for mocking dependencies in unit tests
+    testImplementation("org.mockito:mockito-core:5.1.1")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
+    // Coroutines test for testing suspend functions
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+    
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

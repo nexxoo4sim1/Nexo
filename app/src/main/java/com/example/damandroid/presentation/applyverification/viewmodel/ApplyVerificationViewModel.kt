@@ -317,7 +317,7 @@ class ApplyVerificationViewModel(
         val state = _uiState.value
         val options = state.formOptions ?: return
         val userType = state.selectedUserType.ifBlank { options.userTypes.firstOrNull().orEmpty() }
-
+////*********************
         // Validation de l'email
         val email = state.email.ifBlank { UserSession.user?.email ?: "" }
         if (email.isBlank()) {
